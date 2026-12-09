@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="64" viewBox="0 0 460 64" role="img" aria-label="OFFRACK">
+  <g fill="none" stroke="#171717" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="4">
+    <rect x="5.5" y="5.5" width="41" height="53" rx="20.5"/>
+    <path d="M73.5 64V5.5H114.5M73.5 31H108"/>
+    <path d="M141.5 64V5.5H182.5M141.5 31H176"/>
+    <path d="M209.5 64V5.5H234A14.5 14.5 0 0 1 234 34.5H209.5M230 34.5L249 64"/>
+    <path d="M275 64L298 11L321 64M283 46H313"/>
+    <path d="M380 12.6A20.5 26.5 0 1 0 380 51.4"/>
+    <path d="M413.5 64V0M458 2L418 36M432 26L460 64"/>
+  </g>
+</svg>
