@@ -406,3 +406,8 @@ dialog.panel-full[open] {
 .mascot-enter {
   animation: mascot-enter 2.2s linear forwards;
 }
+
+@keyframes progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}

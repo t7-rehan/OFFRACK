@@ -6,10 +6,10 @@ import { materials } from "@/data/materials";
 import { MaterialSwatch } from "@/components/ui/material";
 
 const tileLayout: Record<ShopCategory["id"], string> = {
-  women: "col-span-2 aspect-[5/4] md:col-span-5 md:row-span-2 md:aspect-auto",
-  men: "col-span-2 aspect-[5/4] md:col-span-7 md:aspect-auto",
-  unisex: "col-span-1 aspect-[3/4] md:col-span-4 md:aspect-auto",
-  accessories: "col-span-1 aspect-[3/4] md:col-span-3 md:aspect-auto",
+  women: "col-span-2 aspect-[4/5] md:col-span-4 md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto",
+  men: "col-span-1 aspect-[3/4] md:col-span-4 md:col-start-5 md:row-start-1 md:aspect-auto",
+  unisex: "col-span-1 aspect-[3/4] md:col-span-4 md:col-start-9 md:row-span-2 md:row-start-1 md:aspect-auto",
+  accessories: "col-span-2 aspect-[5/4] md:col-span-4 md:col-start-5 md:row-start-2 md:aspect-auto",
 };
 
 export function Categories() {

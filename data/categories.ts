@@ -87,9 +87,9 @@ export const shopCategories: ShopCategory[] = [
     blurb: "Shared wardrobes, no sizing rules",
     description:
       "One rack, no sides. Heavyweight basics, shells and footwear designed to be shared, sized to be argued over.",
-    image: "/images/cat-unisex.webp",
-    imageAlt: "A model in a heather grey heavyweight hoodie and matching trousers on an orange backdrop",
-    objectPosition: "50% 30%",
+    image: "/images/cat-unisex.jpg",
+    imageAlt: "Two models wearing matching washed black denim jackets, graphic wide-leg jeans and black beanies against a white studio backdrop",
+    objectPosition: "50% 20%",
     material: "cotton",
     subcategories: [
       sub("T-shirts"),

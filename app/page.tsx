@@ -1,7 +1,7 @@
 import { Hero } from "@/components/hero";
 import { Categories } from "@/components/home/categories";
 import { PointOfView } from "@/components/home/point-of-view";
-import { OutfitPicker } from "@/components/home/outfit-picker";
+import { TryTheLook } from "@/components/home/try-the-look";
 import { LatestDrop } from "@/components/home/latest-drop";
 import { Campaign } from "@/components/home/campaign";
 import { MaterialStrip } from "@/components/ui/material";
@@ -14,7 +14,7 @@ export default function HomePage() {
       <Categories />
       <PointOfView />
       <MaterialStrip material="canvas" />
-      <OutfitPicker />
+      <TryTheLook />
       <MaterialStrip material="denim" />
       <LatestDrop />
       <MaterialStrip material="suede" />
