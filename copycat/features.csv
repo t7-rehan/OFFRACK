@@ -1,0 +1,7 @@
+Feature,Status,Verification
+Men and Women collections,Verified,Four men's looks and five women's looks on the homepage
+Look navigation,Verified,Wraparound arrows and numbered controls and keyboard and drag navigation
+Carousel playback,Verified,Autoplay advances and pause holds the current look
+Reduced motion,Verified,Playback starts paused and the user can start it explicitly
+Shoppable pins,Verified,Similar piece details and product link and add to bag
+Responsive layout,Verified,Desktop and mobile browser previews

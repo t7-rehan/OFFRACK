@@ -1,60 +1,109 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState, type CSSProperties, type TransitionEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play, Plus, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/components/cart-context";
 import { useStore } from "@/components/store-provider";
-import { MaterialBackdrop } from "@/components/ui/material";
-import { looks, type LookPin } from "@/data/looks";
+import { cutoutLooks } from "@/data/cutout-looks";
 import { effectivePrice, formatINR, productById } from "@/data/products";
+import { useInView } from "@/lib/use-in-view";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import styles from "./try-the-look.module.css";
 
-const AUTOPLAY_MS = 6000;
+const collections = ["Men", "Women"] as const;
+type Collection = (typeof collections)[number];
+const wrap = (index: number, count: number) => ((index % count) + count) % count;
+const travelMs = 620;
+
+function startExposure(event: TransitionEvent<HTMLDivElement>, destination: number) {
+  if (event.target !== event.currentTarget || event.propertyName !== "left") return;
+  const figure = event.currentTarget;
+  const animation = figure.querySelector<SVGAnimateElement>("animate");
+  const filter = animation?.closest("filter");
+  const floor = figure.offsetParent;
+  if (!animation || !filter || !floor) return;
+
+  // Approximate a short horizontal camera exposure from the remaining screen travel.
+  const distance = Math.abs(floor.clientWidth * destination / 100 - figure.offsetLeft);
+  const peak = Math.min(8, distance * 11 / travelMs);
+  animation.setAttribute("values", `0 0;${peak} 0;${peak * 0.35} 0;0 0;0 0`);
+  figure.style.setProperty("--exposure", `url("#${filter.id}")`);
+  animation.beginElement();
+}
+
+function finishExposure(event: TransitionEvent<HTMLDivElement>) {
+  if (event.target === event.currentTarget && event.propertyName === "left") {
+    event.currentTarget.style.removeProperty("--exposure");
+  }
+}
 
 export function TryTheLook() {
+  const [collection, setCollection] = useState<Collection>("Men");
+
+  return (
+    <section id="try-the-look" aria-labelledby="try-the-look-heading" className={styles.lookbook}>
+      <div className={`container-x ${styles.header}`}>
+        <div>
+          <h2 id="try-the-look-heading" className="text-display-l">
+            Try the <span className="text-editorial text-cobalt">Look.</span>
+          </h2>
+          <p>{cutoutLooks[collection].length} looks, styled head to toe. Select a look to explore the pieces.</p>
+        </div>
+        <div role="group" aria-label="Look collection" className={styles.collections}>
+          {collections.map((name) => (
+            <button key={name} type="button" aria-pressed={collection === name}
+              aria-controls={`looks-${name}`} onClick={() => setCollection(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
+      {collections.map((name) => (
+        <div key={name} id={`looks-${name}`} hidden={collection !== name}>
+          <LookCarousel collection={name} visible={collection === name} />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function LookCarousel({ collection, visible }: { collection: Collection; visible: boolean }) {
+  const looks = cutoutLooks[collection];
+  // Repeat the collection around the back of the ring so both edges stay populated.
+  const ring = [...looks, ...looks];
+  const [position, setPosition] = useState(0);
+  const [playPreference, setPlayPreference] = useState<boolean | null>(null);
+  const [inspecting, setInspecting] = useState(false);
+  const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+  const [figureFocused, setFigureFocused] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const pinButton = useRef<HTMLButtonElement | null>(null);
+  const pointer = useRef<{ id: number; x: number } | null>(null);
+  const suppressClick = useRef(false);
   const reduced = useReducedMotion();
+  const { ref, inView } = useInView<HTMLElement>();
+  const playing = playPreference ?? !reduced;
+  const advancing = playing && visible && inView && !inspecting && !figureFocused;
+  const index = position % looks.length;
+  const activeProduct = selectedPinId ? productById(selectedPinId) : undefined;
   const { addItem } = useCart();
   const { notify } = useStore();
 
-  const [activeIndex, setActiveIndex] = useState(2); // Start on 03 Studio Day
-  const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isPausedByHover, setIsPausedByHover] = useState(false);
+  function move(delta: number) {
+    if (stage.current?.contains(document.activeElement)) {
+      stage.current.focus({ preventScroll: true });
+    }
+    setPosition((previous) => wrap(previous + delta, ring.length));
+    setInspecting(false);
+    setSelectedPinId(null);
+  }
 
-  const dragRef = useRef<{ startX: number; dragged: boolean } | null>(null);
-
-  const totalLooks = looks.length;
-  const activeLook = looks[activeIndex];
-  const autoAdvanceActive = isPlaying && !reduced && !isPausedByHover && selectedPinId === null;
-
-  const goTo = useCallback(
-    (index: number) => {
-      setActiveIndex(((index % totalLooks) + totalLooks) % totalLooks);
-      setSelectedPinId(null);
-    },
-    [totalLooks],
-  );
-
-  const step = useCallback(
-    (delta: number) => {
-      goTo(activeIndex + delta);
-    },
-    [activeIndex, goTo],
-  );
-
-  useEffect(() => {
-    if (!autoAdvanceActive) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % totalLooks);
-      setSelectedPinId(null);
-    }, AUTOPLAY_MS);
-    return () => window.clearInterval(timer);
-  }, [autoAdvanceActive, totalLooks]);
-
-  const activePin: LookPin | undefined = activeLook.pins.find((p) => p.productId === selectedPinId);
-  const activeProduct = activePin ? productById(activePin.productId) : undefined;
+  function closePiece() {
+    setSelectedPinId(null);
+    pinButton.current?.focus();
+  }
 
   const handleAddPiece = (productId: string) => {
     const product = productById(productId);
@@ -74,196 +123,113 @@ export function TryTheLook() {
   };
 
   return (
-    <section
-      id="try-the-look"
-      aria-labelledby="try-the-look-heading"
-      className="section-y relative overflow-hidden border-y border-hairline bg-paper"
-      onMouseEnter={() => setIsPausedByHover(true)}
-      onMouseLeave={() => setIsPausedByHover(false)}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && selectedPinId) {
-          setSelectedPinId(null);
+    <section ref={ref} aria-label={`${collection}'s looks`} aria-roledescription="carousel"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          if (selectedPinId) closePiece();
+          else setInspecting(false);
         }
-      }}
-    >
-      <div className="pointer-events-none absolute inset-0 opacity-[0.04]">
-        <MaterialBackdrop material="canvas" />
-      </div>
-
-      {/* Header */}
-      <div className="container-x relative z-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-xs font-medium tracking-[0.14em] uppercase text-muted">Editorial Lookbook</p>
-          <h2 id="try-the-look-heading" className="text-display-l mt-2">
-            Try the Look.
-          </h2>
-          <p className="text-editorial mt-2 text-lg text-muted md:text-xl">
-            Six looks, styled head to toe. Tap a pin to see the piece.
-          </p>
-        </div>
-
-        <Link
-          href={`/looks/${activeLook.slug}`}
-          className="link-underline inline-flex w-fit items-center gap-2 text-sm font-medium text-foreground"
-        >
-          Shop Look {activeLook.number} <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
-      </div>
-
-      {/* 3D Depth Carousel Stage */}
-      <div
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Styled looks"
-        tabIndex={0}
-        className="relative mx-auto mt-8 h-[460px] max-w-[1600px] select-none overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:h-[520px] md:mt-10 md:h-[600px]"
-        onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest("button, a")) return;
-          dragRef.current = { startX: e.clientX, dragged: false };
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}>
+      <div ref={stage} className={styles.stage} tabIndex={-1} role="group" aria-label="Outfit preview"
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          suppressClick.current = false;
+          if ((event.target as HTMLElement).closest('[role="dialog"], [data-pin]')) return;
+          pointer.current = { id: event.pointerId, x: event.clientX };
         }}
-        onPointerMove={(e) => {
-          const state = dragRef.current;
-          if (!state || !e.buttons) return;
-          const delta = e.clientX - state.startX;
-          if (Math.abs(delta) > 40) {
-            state.dragged = true;
-            state.startX = e.clientX;
-            step(delta < 0 ? 1 : -1);
-          }
+        onPointerMove={(event) => {
+          if (pointer.current?.id !== event.pointerId) return;
+          const delta = event.clientX - pointer.current.x;
+          if (Math.abs(delta) < Math.max(36, event.currentTarget.clientWidth * 0.06)) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          suppressClick.current = true;
+          pointer.current.x = event.clientX;
+          move(delta > 0 ? -1 : 1);
         }}
-        onPointerUp={() => {
-          if (dragRef.current) {
-            const wasDragged = dragRef.current.dragged;
-            window.setTimeout(() => {
-              dragRef.current = null;
-            }, wasDragged ? 50 : 0);
-          }
+        onPointerUp={() => { pointer.current = null; }}
+        onPointerLeave={() => { if (!suppressClick.current) pointer.current = null; }}
+        onPointerCancel={() => { pointer.current = null; }}
+        onClickCapture={(event) => {
+          if (event.detail && suppressClick.current) event.stopPropagation();
         }}
-        onPointerCancel={() => {
-          dragRef.current = null;
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            step(-1);
-          } else if (e.key === "ArrowRight") {
-            e.preventDefault();
-            step(1);
-          }
+        onFocus={(event) => setFigureFocused(event.target !== event.currentTarget)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFigureFocused(false);
         }}
       >
-        {looks.map((look, i) => {
-          // Shortest signed circular distance in [-2, 3]
-          const raw = i - activeIndex;
-          const d = ((raw + totalLooks + Math.floor(totalLooks / 2)) % totalLooks) - Math.floor(totalLooks / 2);
-          const depth = Math.abs(d);
-          const isCenter = d === 0;
-
-          const scale = depth === 0 ? 1 : depth === 1 ? 0.8 : depth === 2 ? 0.62 : 0.46;
-          const translatePercent = d === 0 ? 0 : d * (depth === 1 ? 84 : depth === 2 ? 152 : 190);
-          const opacity = depth === 0 ? 1 : depth === 1 ? 0.86 : depth === 2 ? 0.52 : 0.14;
-          const blurPx = depth === 0 ? 0 : depth === 1 ? 1.5 : depth === 2 ? 3.5 : 6;
-          const zIndex = 20 - depth * 5;
-
+        {ring.map((look, slot) => {
+          const offset = wrap(slot - position + looks.length, ring.length) - looks.length;
+          const depth = Math.abs(offset);
+          const angle = (2 * Math.PI * offset) / ring.length;
+          const centered = depth === 0;
+          const back = depth > ring.length / 4;
+          const destination = 50 + 46 * Math.sin(angle);
+          const filterId = `look-motion-${collection}-${slot}`;
           return (
-            <div
-              key={look.slug}
-              aria-hidden={!isCenter}
-              className={`absolute top-2 left-1/2 h-[410px] w-[250px] sm:h-[465px] sm:w-[290px] md:h-[540px] md:w-[340px] ${
-                reduced ? "" : "transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
-              }`}
+            <div key={slot} className={styles.figure} aria-hidden={!centered}
+              onTransitionRun={(event) => startExposure(event, destination)}
+              onTransitionEnd={finishExposure}
+              onTransitionCancel={finishExposure}
               style={{
-                transform: `translateX(calc(-50% + ${translatePercent}%)) scale(${scale})`,
-                opacity,
-                filter: blurPx > 0 ? `blur(${blurPx}px)` : "none",
-                zIndex,
-              }}
-            >
-              {/* Ground shadow under each model frame */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-5 left-1/2 h-7 w-[82%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(23,23,23,0.22)_0%,transparent_72%)]"
-              />
-
-              <div
-                className={`relative h-full w-full overflow-hidden rounded-3xl border bg-sand ${
-                  isCenter ? "border-foreground/15 shadow-lg" : "border-hairline cursor-pointer"
-                }`}
-                onClick={() => {
-                  if (dragRef.current?.dragged) return;
-                  if (!isCenter) {
-                    goTo(i);
-                  } else if (selectedPinId) {
-                    setSelectedPinId(null);
-                  }
-                }}
-              >
-                <Image
-                  src={look.image}
-                  alt={look.imageAlt}
-                  fill
-                  sizes="(min-width: 768px) 340px, 260px"
-                  className="object-cover object-top"
-                  priority={isCenter}
-                />
-
-                {/* Subtle top number badge on center look */}
-                {isCenter && (
-                  <span className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-paper/90 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-foreground backdrop-blur-sm">
-                    Look {look.number}
-                  </span>
-                )}
-
-                {/* Interactive Pins (only on active center look) */}
-                {isCenter &&
-                  look.pins.map((pin) => {
-                    const piece = productById(pin.productId);
-                    if (!piece) return null;
-                    const isPinOpen = selectedPinId === pin.productId;
-
-                    return (
-                      <button
-                        key={pin.productId}
-                        type="button"
-                        aria-label={`Inspect ${piece.name}`}
-                        aria-expanded={isPinOpen}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedPinId((prev) => (prev === pin.productId ? null : pin.productId));
-                        }}
-                        style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                        className={`group absolute z-20 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border shadow-md transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
-                          isPinOpen
-                            ? "border-foreground bg-foreground text-background scale-110"
-                            : "border-foreground/20 bg-paper/95 text-foreground backdrop-blur-sm"
-                        }`}
-                      >
-                        {!isPinOpen && !reduced && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-0 animate-ping rounded-full bg-paper/70 opacity-60"
-                          />
-                        )}
-                        <Plus
-                          className={`relative size-3.5 transition-transform duration-200 ${
-                            isPinOpen ? "rotate-45" : ""
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    );
-                  })}
+                left: `${destination}%`,
+                bottom: `${6 + 4 * (1 - Math.cos(angle))}%`,
+                aspectRatio: `${look.width} / ${look.height}`,
+                transform: `translateX(-50%) scale(${0.875 ** depth})`,
+                filter: `blur(${back ? 2.8 : depth * 0.95}px) brightness(${1 - Math.min(depth, 3) * 0.018})`,
+                opacity: back ? 0.25 : 1,
+                zIndex: 10 - depth,
+                "--travel": `${travelMs}ms`,
+                "--cutout": `url("/images/lookbook/${look.slug}.webp")`,
+                "--shadow": `url("/images/lookbook/shadows/${look.slug}.webp")`,
+              } as CSSProperties}>
+              <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
+                <defs>
+                  <filter id={filterId} x="-25%" y="-5%" width="205%" height="115%" colorInterpolationFilters="sRGB">
+                    <feGaussianBlur stdDeviation="0">
+                      <animate attributeName="stdDeviation" begin="indefinite" dur={`${travelMs}ms`}
+                        keyTimes="0;0.09;0.4;0.88;1" values="0 0;0 0;0 0;0 0;0 0" />
+                    </feGaussianBlur>
+                  </filter>
+                </defs>
+              </svg>
+              <div className={styles.exposure}>
+                <button type="button" className={styles.model} tabIndex={centered ? 0 : -1}
+                  aria-label={centered ? `Explore ${look.title}. ${look.description}` : look.title}
+                  aria-expanded={centered ? inspecting : undefined}
+                  onClick={() => {
+                    if (centered) {
+                      setInspecting(!inspecting);
+                      setSelectedPinId(null);
+                    } else move(offset);
+                  }}>
+                  <Image src={`/images/lookbook/${look.slug}.webp`} alt="" fill unoptimized
+                    draggable={false} className="pointer-events-none object-contain" />
+                </button>
               </div>
+              {centered && inspecting && look.pins.map((pin) => (
+                <button key={pin.productId} type="button" data-pin="" className={styles.pin}
+                  aria-label={`Explore similar piece: ${productById(pin.productId)?.name}`}
+                  aria-expanded={selectedPinId === pin.productId}
+                  style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+                  onClick={(event) => {
+                    pinButton.current = event.currentTarget;
+                    setSelectedPinId(selectedPinId === pin.productId ? null : pin.productId);
+                  }}>
+                  <Plus size={14} aria-hidden="true" />
+                </button>
+              ))}
             </div>
           );
         })}
-
-        {/* Active Piece Popover Card */}
-        {activeProduct && activePin && (
+        {activeProduct && (
           <div
             role="dialog"
             aria-label={activeProduct.name}
-            className="absolute bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-hairline bg-paper/95 p-3.5 shadow-xl backdrop-blur-md md:bottom-auto md:top-1/2 md:left-[calc(50%+190px)] md:w-72 md:translate-x-0 md:-translate-y-1/2"
+            className="absolute bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-hairline bg-paper/95 p-3.5 shadow-xl backdrop-blur-md md:bottom-auto md:top-1/2 md:left-[calc(50%+100px)] md:w-72 md:translate-x-0 md:-translate-y-1/2"
           >
             <div className="flex items-start gap-3">
               <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-sand">
@@ -279,11 +245,11 @@ export function TryTheLook() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-[11px] font-medium tracking-[0.12em] uppercase text-muted">
-                    {activeProduct.subcategory}
+                    Similar piece
                   </p>
                   <button
                     type="button"
-                    onClick={() => setSelectedPinId(null)}
+                    onClick={closePiece}
                     aria-label="Close piece details"
                     className="-mr-1 -mt-1 rounded-full p-1 text-muted transition-colors hover:bg-sand hover:text-foreground"
                   >
@@ -321,82 +287,38 @@ export function TryTheLook() {
         )}
       </div>
 
-      {/* Bottom Controls Bar */}
-      <div className="container-x relative z-10 mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-1 items-center gap-3 md:gap-5 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label="Previous look"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-          </button>
-
-          <div role="tablist" aria-label="Select look" className="flex items-start gap-2 md:gap-3">
-            {looks.map((look, i) => {
-              const isActive = i === activeIndex;
-              return (
-                <button
-                  key={look.slug}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-label={`Look ${look.number}: ${look.title}`}
-                  onClick={() => goTo(i)}
-                  className={`group flex flex-col items-start text-left transition-all duration-300 ${
-                    isActive ? "w-36 sm:w-44 md:w-52" : "w-7 sm:w-9 md:w-12"
-                  }`}
-                >
-                  <span className="relative block h-[2px] w-full overflow-hidden bg-hairline">
-                    {isActive && (
-                      <span
-                        key={`${look.slug}-${autoAdvanceActive ? "play" : "pause"}`}
-                        className={`block h-full bg-foreground ${
-                          autoAdvanceActive ? "animate-[progress_6s_linear_forwards]" : "w-full"
-                        }`}
-                      />
-                    )}
-                  </span>
-                  <span
-                    className={`mt-2 block truncate text-xs transition-colors ${
-                      isActive
-                        ? "font-medium text-foreground"
-                        : "text-muted group-hover:text-foreground"
-                    }`}
-                  >
-                    <span className="tabular-nums">{look.number}</span>
-                    {isActive && <span className="ml-2">{look.title}</span>}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      <div className={`container-x ${styles.controls}`}>
+        <button type="button" aria-label="Previous look" onClick={() => move(-1)}>
+          <ArrowLeft aria-hidden="true" />
+        </button>
+        <div className={styles.markers} role="group" aria-label="Select look">
+          {looks.map((look, i) => {
+            const active = index === i;
+            const number = String(i + 1).padStart(2, "0");
+            return (
+              <button key={look.slug} type="button" aria-label={`Look ${number}, ${look.title}`}
+                aria-current={active ? "true" : undefined}
+                onClick={() => {
+                  const forward = wrap(i - index, looks.length);
+                  move(forward > looks.length / 2 ? forward - looks.length : forward);
+                }}>
+                <span className={styles.track}>
+                  {active && <span key={position} className={styles.progress}
+                    style={{ animationPlayState: advancing ? "running" : "paused" }}
+                    onAnimationEnd={() => move(1)} />}
+                </span>
+                <span className={styles.caption}>{number}{active && <span>{look.title}</span>}</span>
+              </button>
+            );
+          })}
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIsPlaying((prev) => !prev)}
-            aria-label={isPlaying ? "Pause lookbook autoplay" : "Play lookbook autoplay"}
-            className="inline-flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand"
-          >
-            {isPlaying && !reduced ? (
-              <Pause className="size-4" aria-hidden="true" />
-            ) : (
-              <Play className="size-4" aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label="Next look"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-hairline bg-paper text-foreground transition-colors hover:bg-sand"
-          >
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </button>
-        </div>
+        <button type="button" aria-label={playing ? "Pause autoplay" : "Play autoplay"}
+          onClick={() => setPlayPreference(!playing)}>
+          {playing ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+        </button>
+        <button type="button" aria-label="Next look" onClick={() => move(1)}>
+          <ArrowRight aria-hidden="true" />
+        </button>
       </div>
     </section>
   );
