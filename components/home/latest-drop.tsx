@@ -1,33 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
-import { products, type Product } from "@/data/products";
+import { productById } from "@/data/products";
 
-const filters = [
-  { id: "all", label: "All", test: () => true },
-  { id: "clothing", label: "Clothing", test: (p: Product) => p.category === "clothing" },
-  { id: "accessories", label: "Accessories", test: (p: Product) => p.category === "accessories" },
-  { id: "women", label: "Women", test: (p: Product) => p.gender === "women" },
-  { id: "men", label: "Men", test: (p: Product) => p.gender === "men" },
-] as const;
+const filters = ["All", "Clothing", "Accessories", "Women", "Men"] as const;
+type FilterId = (typeof filters)[number];
 
-type FilterId = (typeof filters)[number]["id"];
-
-const MAX_VISIBLE = 12;
+// Keep the campaign order and the styling of each photo across the filters.
+const drop = [
+  { id: "charcoal-overcoat", collection: "Women" },
+  { id: "heavy-jersey-tee", collection: "Men" },
+  { id: "wrap-shades", collection: "Women" },
+  { id: "straight-trouser", collection: "Men" },
+  { id: "stone-cargo", collection: "Women" },
+  { id: "washed-straight-jean", collection: "Men" },
+  { id: "shell-jacket", collection: "Women" },
+  { id: "core-tee", collection: "Men" },
+  { id: "loopback-sweatshirt", collection: "Men" },
+].flatMap(({ id, collection }) => {
+  const product = productById(id);
+  return product ? [{ product, collection }] : [];
+});
 
 export function LatestDrop() {
-  const [active, setActive] = useState<FilterId>("all");
-
-  const visible = useMemo(() => {
-    const filter = filters.find((f) => f.id === active) ?? filters[0];
-    return [...products]
-      .sort((a, b) => Number(b.isNew) - Number(a.isNew))
-      .filter(filter.test)
-      .slice(0, MAX_VISIBLE);
-  }, [active]);
+  const [active, setActive] = useState<FilterId>("All");
+  const visible = drop.filter(({ product, collection }) =>
+    active === "All" || active === collection || active.toLowerCase() === product.category,
+  );
 
   return (
     <section id="new-in" aria-labelledby="drop-heading" className="section-y">
@@ -56,17 +58,17 @@ export function LatestDrop() {
         >
           {filters.map((filter) => (
             <button
-              key={filter.id}
+              key={filter}
               type="button"
-              aria-pressed={active === filter.id}
-              onClick={() => setActive(filter.id)}
+              aria-pressed={active === filter}
+              onClick={() => setActive(filter)}
               className={`h-11 shrink-0 rounded-full border px-5 text-sm font-medium transition-colors ${
-                active === filter.id
+                active === filter
                   ? "border-foreground bg-foreground text-background"
                   : "bg-paper hover:border-foreground"
               }`}
             >
-              {filter.label}
+              {filter}
             </button>
           ))}
         </div>
@@ -75,10 +77,10 @@ export function LatestDrop() {
           Showing {visible.length} {visible.length === 1 ? "product" : "products"}
         </p>
 
-        <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
-          {visible.map((product) => (
+        <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5">
+          {visible.map(({ product }) => (
             <li key={product.id}>
-              <ProductCard product={product} />
+              <ProductCard product={product} sizes="(min-width: 1440px) 435px, (min-width: 768px) 31vw, 46vw" />
             </li>
           ))}
         </ul>

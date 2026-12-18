@@ -29,8 +29,8 @@ export default function NewInPage() {
         <div className="container-x">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "New In" }]} />
 
-          <div className="mt-8 grid items-end gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-6">
+          <div className="mt-8 grid items-center gap-8 md:grid-cols-12">
+            <div className="md:col-span-6">
               <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">Latest arrivals</p>
               <h1 className="text-display-xl mt-2">New In</h1>
               <p className="text-editorial mt-4 text-2xl text-foreground md:text-3xl">
@@ -59,33 +59,33 @@ export default function NewInPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-12 gap-3 lg:col-span-6">
+            <div className="grid grid-cols-12 gap-3 md:col-span-6">
               <div className="relative col-span-8 aspect-[4/5] overflow-hidden rounded-3xl bg-sand">
                 <Image
-                  src="/images/newin-large.webp"
-                  alt="Cobalt boxy knit featured in the latest OFFRACK drop"
+                  src="/images/collection/graphic-track-jacket.jpg"
+                  alt="White zip-front track jacket with black sleeve stripes and a dragon print"
                   fill
-                  priority
-                  sizes="(min-width: 1024px) 32vw, 66vw"
+                  preload
+                  sizes="(min-width: 768px) 32vw, 66vw"
                   className="object-cover"
                 />
               </div>
               <div className="col-span-4 flex flex-col gap-3">
                 <div className="relative flex-1 overflow-hidden rounded-2xl bg-sand">
                   <Image
-                    src="/images/newin-detail-1.webp"
-                    alt="Technical shell jacket detail"
+                    src="/images/collection/racing-cap.jpg"
+                    alt="Embroidered racing cap with contrast stitching"
                     fill
-                    sizes="(min-width: 1024px) 16vw, 33vw"
+                    sizes="(min-width: 768px) 16vw, 33vw"
                     className="object-cover"
                   />
                 </div>
                 <div className="relative flex-1 overflow-hidden rounded-2xl bg-sand">
                   <Image
-                    src="/images/newin-detail-2.webp"
-                    alt="Butter runner sneaker detail"
+                    src="/images/collection/blue-lens-shades.jpg"
+                    alt="Black rectangular sunglasses with blue lenses"
                     fill
-                    sizes="(min-width: 1024px) 16vw, 33vw"
+                    sizes="(min-width: 768px) 16vw, 33vw"
                     className="object-cover"
                   />
                 </div>

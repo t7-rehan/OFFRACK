@@ -45,14 +45,14 @@ export function Hero() {
           style={{ "--d": "150ms" } as React.CSSProperties}
         >
           <Image
-            src="/images/hero.webp"
-            alt="A model in a charcoal technical bomber jacket and pale trousers against a light grey studio wall"
+            src="/images/main-section.png"
+            alt="Four models in layered streetwear posing beside a yellow car under a blue sky"
             fill
-            priority
+            preload
             sizes="(min-width: 768px) 62vw, 88vw"
-            className="object-cover object-top"
+            className="object-cover object-[50%_40%]"
           />
-          <p className="text-editorial absolute right-4 bottom-4 text-xl text-foreground md:right-12 md:bottom-8 md:text-2xl">
+          <p className="text-editorial absolute right-4 bottom-4 rounded-full bg-paper px-5 py-2 text-xl text-foreground md:right-12 md:bottom-8 md:text-2xl">
             The Spring Drop
           </p>
         </div>

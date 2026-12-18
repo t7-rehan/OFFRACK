@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play, Plus, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/components/cart-context";
 import { useStore } from "@/components/store-provider";
-import { cutoutLooks } from "@/data/cutout-looks";
+import { cutoutLooks, type CutoutLook } from "@/data/cutout-looks";
 import { effectivePrice, formatINR, productById } from "@/data/products";
 import { useInView } from "@/lib/use-in-view";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -69,6 +69,75 @@ export function TryTheLook() {
   );
 }
 
+function PiecePreview({ look, pin, onClose }: {
+  look: CutoutLook;
+  pin: CutoutLook["pins"][number];
+  onClose: () => void;
+}) {
+  const [fullLook, setFullLook] = useState(false);
+  const { addItem } = useCart();
+  const { notify } = useStore();
+  const similar = pin.similarProductId ? productById(pin.similarProductId) : undefined;
+  const focusY = Math.max(20, Math.min(80, pin.y));
+
+  function addSimilarPiece() {
+    if (!similar) return;
+    const variant = similar.variants[0];
+    const size = variant?.sizes.find((option) => option.inStock)?.size;
+    if (!size) {
+      notify(`${similar.name} is currently out of stock`);
+      return;
+    }
+    addItem({ productId: similar.id, colour: variant.colour.name, size });
+    notify(`Added ${similar.name} (${size}) to bag`);
+  }
+
+  return (
+    <div role="dialog" aria-label={pin.name}
+      className="absolute top-1/2 left-1/2 z-30 w-[min(21rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-hairline bg-paper p-3 shadow-xl md:right-[5%] md:left-auto md:w-[min(20rem,34vw)] md:translate-x-0 lg:left-[calc(50%+125px)] lg:right-auto">
+      <button type="button" onClick={onClose} aria-label="Close piece details"
+        className="absolute top-1 right-1 z-10 grid size-9 place-items-center rounded-full hover:bg-sand">
+        <X size={16} aria-hidden="true" />
+      </button>
+      <div className="flex items-center gap-3">
+        <div className="relative h-36 w-[40%] shrink-0 overflow-hidden rounded-xl bg-cloud">
+          <Image src={`/images/lookbook/${look.slug}.webp`} unoptimized
+            width={look.width} height={look.height} alt={fullLook ? look.description : pin.name}
+            className="absolute top-1/2 left-1/2 w-auto max-w-none"
+            style={{
+              height: fullLook ? "96%" : "250%",
+              transform: fullLook ? "translate(-50%, -50%)" : `translate(-${pin.x}%, -${focusY}%)`,
+            }}
+          />
+        </div>
+        <div className="min-w-0">
+          <p className="pr-5 text-xs text-muted">{look.title}</p>
+          <h3 className="mt-1 font-display text-lg leading-tight font-semibold">{pin.name}</h3>
+          <button type="button" className="mt-3 text-sm underline underline-offset-4"
+            onClick={() => setFullLook(!fullLook)}>
+            {fullLook ? "View detail" : "View full look"}
+          </button>
+        </div>
+      </div>
+      {similar && (
+        <details className="mt-3 border-t border-hairline text-sm">
+          <summary className="cursor-pointer pt-3 font-medium">Shop similar</summary>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <Link href={`/product/${similar.slug}`} className="underline underline-offset-2">
+              {similar.name}
+            </Link>
+            <span>{formatINR(effectivePrice(similar))}</span>
+          </div>
+          <button type="button" onClick={addSimilarPiece}
+            className="mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-full bg-foreground text-background">
+            <ShoppingBag size={14} aria-hidden="true" /> Add to bag
+          </button>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function LookCarousel({ collection, visible }: { collection: Collection; visible: boolean }) {
   const looks = cutoutLooks[collection];
   // Repeat the collection around the back of the ring so both edges stay populated.
@@ -76,7 +145,7 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
   const [position, setPosition] = useState(0);
   const [playPreference, setPlayPreference] = useState<boolean | null>(null);
   const [inspecting, setInspecting] = useState(false);
-  const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+  const [selectedPin, setSelectedPin] = useState<CutoutLook["pins"][number] | null>(null);
   const [figureFocused, setFigureFocused] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const pinButton = useRef<HTMLButtonElement | null>(null);
@@ -87,9 +156,6 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
   const playing = playPreference ?? !reduced;
   const advancing = playing && visible && inView && !inspecting && !figureFocused;
   const index = position % looks.length;
-  const activeProduct = selectedPinId ? productById(selectedPinId) : undefined;
-  const { addItem } = useCart();
-  const { notify } = useStore();
 
   function move(delta: number) {
     if (stage.current?.contains(document.activeElement)) {
@@ -97,36 +163,19 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
     }
     setPosition((previous) => wrap(previous + delta, ring.length));
     setInspecting(false);
-    setSelectedPinId(null);
+    setSelectedPin(null);
   }
 
   function closePiece() {
-    setSelectedPinId(null);
+    setSelectedPin(null);
     pinButton.current?.focus();
   }
-
-  const handleAddPiece = (productId: string) => {
-    const product = productById(productId);
-    if (!product) return;
-    const variant = product.variants[0];
-    const availableSize = variant?.sizes.find((s) => s.inStock)?.size;
-    if (!variant || !availableSize) {
-      notify(`${product.name} is currently out of stock`);
-      return;
-    }
-    addItem({
-      productId: product.id,
-      colour: variant.colour.name,
-      size: availableSize,
-    });
-    notify(`Added ${product.name} (${availableSize}) to bag`);
-  };
 
   return (
     <section ref={ref} aria-label={`${collection}'s looks`} aria-roledescription="carousel"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          if (selectedPinId) closePiece();
+          if (selectedPin) closePiece();
           else setInspecting(false);
         }
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -203,7 +252,7 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
                   onClick={() => {
                     if (centered) {
                       setInspecting(!inspecting);
-                      setSelectedPinId(null);
+                      setSelectedPin(null);
                     } else move(offset);
                   }}>
                   <Image src={`/images/lookbook/${look.slug}.webp`} alt="" fill unoptimized
@@ -211,13 +260,13 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
                 </button>
               </div>
               {centered && inspecting && look.pins.map((pin) => (
-                <button key={pin.productId} type="button" data-pin="" className={styles.pin}
-                  aria-label={`Explore similar piece: ${productById(pin.productId)?.name}`}
-                  aria-expanded={selectedPinId === pin.productId}
+                <button key={pin.name} type="button" data-pin="" className={styles.pin}
+                  aria-label={`Inspect ${pin.name}`}
+                  aria-expanded={selectedPin === pin}
                   style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
                   onClick={(event) => {
                     pinButton.current = event.currentTarget;
-                    setSelectedPinId(selectedPinId === pin.productId ? null : pin.productId);
+                    setSelectedPin(selectedPin === pin ? null : pin);
                   }}>
                   <Plus size={14} aria-hidden="true" />
                 </button>
@@ -225,65 +274,8 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
             </div>
           );
         })}
-        {activeProduct && (
-          <div
-            role="dialog"
-            aria-label={activeProduct.name}
-            className="absolute bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-hairline bg-paper/95 p-3.5 shadow-xl backdrop-blur-md md:bottom-auto md:top-1/2 md:left-[calc(50%+100px)] md:w-72 md:translate-x-0 md:-translate-y-1/2"
-          >
-            <div className="flex items-start gap-3">
-              <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-sand">
-                <Image
-                  src={activeProduct.variants[0]?.images[0] ?? "/images/placeholder.webp"}
-                  alt={activeProduct.name}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-[11px] font-medium tracking-[0.12em] uppercase text-muted">
-                    Similar piece
-                  </p>
-                  <button
-                    type="button"
-                    onClick={closePiece}
-                    aria-label="Close piece details"
-                    className="-mr-1 -mt-1 rounded-full p-1 text-muted transition-colors hover:bg-sand hover:text-foreground"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <h3 className="font-display text-base font-semibold leading-tight text-foreground truncate">
-                  {activeProduct.name}
-                </h3>
-
-                <p className="mt-1 text-sm font-semibold text-foreground">
-                  {formatINR(effectivePrice(activeProduct))}
-                </p>
-
-                <div className="mt-2.5 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAddPiece(activeProduct.id)}
-                    className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground px-3 text-xs font-medium text-background transition-colors hover:bg-foreground/85"
-                  >
-                    <ShoppingBag className="size-3" aria-hidden="true" />
-                    Add to bag
-                  </button>
-                  <Link
-                    href={`/product/${activeProduct.slug}`}
-                    className="inline-flex h-8 items-center justify-center rounded-full border border-hairline bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-sand"
-                  >
-                    View
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
+        {selectedPin && (
+          <PiecePreview key={selectedPin.name} look={looks[index]} pin={selectedPin} onClose={closePiece} />
         )}
       </div>
 

@@ -18,7 +18,10 @@ import {
   type Product,
 } from "@/data/products";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  sizes: imageSizes = "(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw",
+}: { product: Product; sizes?: string }) {
   const { notify } = useStore();
   const { addItem } = useCart();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -68,7 +71,8 @@ export function ProductCard({ product }: { product: Product }) {
             src={primary}
             alt={product.name}
             fill
-            sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw"
+            sizes={imageSizes}
+            style={{ objectPosition: primary.startsWith("/images/latest-drop/") ? "50% 23%" : undefined }}
             className={`object-cover transition-all duration-500 ease-out group-hover:scale-[1.04] ${
               secondary ? "group-hover:opacity-0" : ""
             }`}
@@ -78,7 +82,7 @@ export function ProductCard({ product }: { product: Product }) {
               src={secondary}
               alt=""
               fill
-              sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw"
+              sizes={imageSizes}
               className="object-cover opacity-0 transition-all duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-100"
             />
           )}

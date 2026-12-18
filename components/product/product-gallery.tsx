@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 type ProductGalleryProps = {
@@ -73,7 +74,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
               src={current}
               alt={`${productName} — view ${activeIndex + 1}`}
               fill
-              priority
+              preload
               sizes="(min-width: 1024px) 48vw, 100vw"
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
             />
@@ -111,7 +112,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         </div>
       )}
 
-      {lightboxOpen && current && (
+      {lightboxOpen && current && createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -123,7 +124,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
             type="button"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close zoom"
-            className="absolute top-5 right-5 flex size-11 items-center justify-center rounded-full bg-paper text-foreground"
+            className="absolute top-5 right-5 z-10 flex size-11 items-center justify-center rounded-full bg-paper text-foreground"
           >
             <X className="size-5" aria-hidden="true" />
           </button>
@@ -137,7 +138,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                   setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
                 }}
                 aria-label="Previous image"
-                className="absolute left-5 flex size-11 items-center justify-center rounded-full bg-paper text-foreground"
+                className="absolute left-5 z-10 flex size-11 items-center justify-center rounded-full bg-paper text-foreground"
               >
                 <ChevronLeft className="size-5" aria-hidden="true" />
               </button>
@@ -148,7 +149,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                   setActiveIndex((prev) => (prev + 1) % images.length);
                 }}
                 aria-label="Next image"
-                className="absolute right-5 flex size-11 items-center justify-center rounded-full bg-paper text-foreground"
+                className="absolute right-5 z-10 flex size-11 items-center justify-center rounded-full bg-paper text-foreground"
               >
                 <ChevronRight className="size-5" aria-hidden="true" />
               </button>
@@ -156,12 +157,13 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
           )}
 
           <div
-            className="relative aspect-[4/5] h-[82dvh] max-w-[92vw] overflow-hidden rounded-3xl bg-sand"
+            className="relative h-[82dvh] w-[90vw]"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image src={current} alt={productName} fill sizes="90vw" className="object-cover" />
+            <Image src={current} alt={productName} fill sizes="90vw" className="object-contain" />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

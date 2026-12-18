@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { products } from "../data/products";
 
 async function waitForLoaderGone(page: Page) {
   const loader = page.getByRole("status", { name: "Loading" });
@@ -6,6 +7,28 @@ async function waitForLoaderGone(page: Page) {
 }
 
 test.describe("OFFRACK Smoke & QA Suite", () => {
+  test("every New In product has a decodable photo, including below the fold", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto("/new-in");
+    const photos = page.locator("main article a img[alt]:not([alt=''])");
+    await expect(photos).toHaveCount(products.length);
+    const missing = await photos.evaluateAll(async (images) => {
+      const results = await Promise.all(images.map(async (element) => {
+        const image = element as HTMLImageElement;
+        image.loading = "eager";
+        try {
+          await image.decode();
+          if (image.naturalWidth && !image.currentSrc.includes("placeholder.svg")) return null;
+        } catch {
+          // Report every failed photo together.
+        }
+        return image.alt;
+      }));
+      return results.filter(Boolean);
+    });
+    expect(missing).toEqual([]);
+  });
+
   test("navbar and footer links resolve with 200 and no console errors or broken images", async ({ page }) => {
     test.setTimeout(90_000);
     const consoleErrors: string[] = [];

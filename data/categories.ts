@@ -37,8 +37,8 @@ export const shopCategories: ShopCategory[] = [
     blurb: "Dresses, knits, coats",
     description:
       "Shapes that move first and explain later. Sculpted dresses, long coats and soft knits, cut for people who dress for the street, not the rack.",
-    image: "/images/cat-women-a.webp",
-    imageAlt: "A model in a sculpted tomato-red dress against a pale studio backdrop",
+    image: "/images/women-category.jpg",
+    imageAlt: "A model wearing a grey checked suit and tall black boots against the skyline",
     objectPosition: "50% 20%",
     material: "knit",
     subcategories: [
@@ -62,9 +62,9 @@ export const shopCategories: ShopCategory[] = [
     blurb: "Overshirts, knits, outerwear",
     description:
       "Boxy overshirts, heavy knits and outerwear with some weight to it. Easy proportions, honest fabric, nothing that tries too hard.",
-    image: "/images/cat-men.webp",
-    imageAlt: "A man in a grey overshirt sitting on concrete steps",
-    objectPosition: "50% 40%",
+    image: "/images/latest-drop/number-jersey.jpg",
+    imageAlt: "A model in a navy number 27 jersey and wide black trousers",
+    objectPosition: "50% 20%",
     material: "denim",
     subcategories: [
       sub("T-shirts"),
@@ -110,9 +110,9 @@ export const shopCategories: ShopCategory[] = [
     blurb: "Bags, rings, belts, eyewear",
     description:
       "The small things that finish the picture. Leather, metal and wool, picked to be worn with everything and noticed on their own.",
-    image: "/images/acc-bag.webp",
-    imageAlt: "A black shoulder bag on a pale grey plinth",
-    objectPosition: "50% 55%",
+    image: "/images/collection/sling-bag.jpg",
+    imageAlt: "Cream crossbody bag with burgundy trim and strap",
+    objectPosition: "50% 70%",
     material: "leather",
     subcategories: [
       sub("Watches"),
