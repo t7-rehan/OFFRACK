@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useInView } from "@/lib/use-in-view";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const SENTENCES = [
-  "Beyond the Ordinary.",
   "Wear What Moves You.",
   "Make Your Own Rules.",
   "Never Just Another Outfit.",
@@ -22,10 +22,11 @@ const highlight = "highlight-butter -ml-2 px-2 md:-ml-3 md:px-3";
 
 export function HeroTypewriter() {
   const reduced = useReducedMotion();
+  const { ref, inView } = useInView<HTMLSpanElement>();
   const [text, setText] = useState("");
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !inView) return;
     let index = 0;
     let length = 0;
     let deleting = false;
@@ -57,12 +58,12 @@ export function HeroTypewriter() {
 
     timer = setTimeout(tick, 700);
     return () => clearTimeout(timer);
-  }, [reduced]);
+  }, [reduced, inView]);
 
   const shown = reduced ? SENTENCES[0] : text;
 
   return (
-    <span className="relative mt-1 block w-full max-w-full">
+    <span ref={ref} className="relative mt-1 block w-full max-w-full">
       <span className="sr-only">{SENTENCES.join(" ")}</span>
       {/* Reserves the height of the longest sentence so nothing shifts while typing. */}
       <span aria-hidden="true" className="invisible block text-balance break-words">

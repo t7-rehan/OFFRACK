@@ -1,12 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { LookShopAllButton } from "@/components/looks/look-shop-all-button";
-import { ProductGrid } from "@/components/product-grid";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { LookPieces } from "@/components/looks/look-pieces";
 import { lookBySlug, looks } from "@/data/looks";
-import { productById, type Product } from "@/data/products";
 
 export function generateStaticParams() {
   return looks.map((l) => ({ slug: l.slug }));
@@ -27,59 +24,33 @@ export default async function LookDetailPage({ params }: { params: Promise<{ slu
   const look = lookBySlug(slug);
   if (!look) notFound();
 
-  const items = look.productIds
-    .map((id) => productById(id))
-    .filter((p): p is Product => Boolean(p));
+  const next = looks[(looks.indexOf(look) + 1) % looks.length];
 
   return (
     <main className="paper-grain flex-1">
-      <div className="container-x pt-6">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Looks", href: "/looks" },
-            { label: look.title },
-          ]}
-        />
+      <div className="container-x pb-14 md:pb-24">
+        <nav aria-label="Look navigation" className="flex items-center justify-between py-2 text-sm font-medium md:py-5">
+          <Link href="/looks" className="inline-flex h-11 items-center gap-2 hover:text-cobalt">
+            <ArrowLeft size={17} aria-hidden="true" /> All looks
+          </Link>
+          <Link href={`/looks/${next.slug}`} className="inline-flex h-11 items-center gap-2 hover:text-cobalt">
+            Next look <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </nav>
+        <div className="grid items-start gap-7 md:grid-cols-2 md:gap-10 xl:gap-20">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-cloud md:sticky md:top-28">
+            <Image src={look.image} alt={look.imageAlt} fill loading="eager"
+              sizes="(min-width: 1440px) 632px, (min-width: 768px) 46vw, 100vw"
+              className="object-cover object-top" />
+          </div>
+          <section className="my-auto min-w-0 md:py-4">
+            <p className="font-display text-sm font-bold tracking-widest text-cobalt uppercase">Look {look.number}</p>
+            <h1 className="text-display-l mt-2">{look.title}</h1>
+            <p className="mt-4 max-w-lg text-pretty text-muted">{look.description}</p>
+            <LookPieces key={slug} lookTitle={look.title} items={look.items} />
+          </section>
+        </div>
       </div>
-
-      <section className="container-x py-10 md:py-14">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-sand">
-              <Image
-                src={look.image}
-                alt={look.imageAlt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">Look {look.number}</p>
-            <h1 className="text-display-xl mt-2">{look.title}</h1>
-            <p className="text-body-l mt-4 max-w-lg text-pretty text-muted">{look.description}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <LookShopAllButton lookTitle={look.title} productIds={look.productIds} />
-              <Link
-                href="/looks"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-hairline bg-paper px-5 text-sm font-medium transition-colors hover:border-foreground"
-              >
-                <ArrowLeft className="size-4" aria-hidden="true" />
-                All looks
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-16 border-t border-hairline pt-12">
-          <h2 className="text-display-m mb-8">Pieces in this look</h2>
-          <ProductGrid products={items} />
-        </div>
-      </section>
     </main>
   );
 }

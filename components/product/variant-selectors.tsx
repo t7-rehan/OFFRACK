@@ -21,7 +21,7 @@ export function VariantSelectors({
   const sizes = activeVariant?.sizes ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 md:gap-6">
       <div>
         <p className="text-xs font-semibold tracking-wider uppercase">
           Colour: <span className="font-normal text-muted">{selectedColour}</span>
@@ -37,7 +37,7 @@ export function VariantSelectors({
                 aria-pressed={active}
                 aria-label={variant.colour.name}
                 title={variant.colour.name}
-                className={`size-9 rounded-full border transition-transform ${
+                className={`size-11 md:size-9 rounded-full border transition-transform ${
                   active ? "scale-105 ring-2 ring-foreground ring-offset-2" : "border-foreground/25 hover:scale-105"
                 }`}
                 style={{ backgroundColor: variant.colour.hex }}
@@ -61,7 +61,7 @@ export function VariantSelectors({
                 disabled={!option.inStock}
                 onClick={() => onSelectSize(option.size)}
                 aria-pressed={active}
-                className={`h-11 min-w-12 rounded-full border px-4 text-sm font-medium transition-colors ${
+                className={`h-11 min-w-11 rounded-full border px-3 md:min-w-12 md:px-4 text-sm font-medium transition-colors ${
                   active
                     ? "border-foreground bg-foreground text-background"
                     : "border-hairline bg-paper hover:border-foreground"

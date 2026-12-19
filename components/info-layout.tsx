@@ -39,9 +39,9 @@ export function InfoLayout({
 
       <PageHeading title={title} eyebrow={eyebrow} description={description} />
 
-      <div className="container-x py-10 md:py-14">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <aside aria-label="Information pages" className="lg:col-span-3">
+      <div className="container-x py-5 md:py-14">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-10">
+          <aside aria-label="Information pages" className="min-w-0 lg:col-span-3">
             <nav className="sticky top-24 rounded-3xl border border-hairline bg-cloud p-3 lg:top-28 lg:p-4">
               <p className="hidden px-3 pb-2 text-xs font-semibold tracking-[0.14em] text-muted uppercase lg:block">
                 Index
@@ -53,6 +53,7 @@ export function InfoLayout({
                     <li key={item.href} className="shrink-0">
                       <Link
                         href={item.href}
+                        prefetch={false}
                         aria-current={active ? "page" : undefined}
                         className={`flex min-h-11 items-center rounded-2xl px-3.5 py-2.5 text-sm whitespace-nowrap transition-colors ${
                           active

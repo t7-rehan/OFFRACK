@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Minus, Plus, Ruler } from "lucide-react";
 import { useStore } from "@/components/store-provider";
 import { useCart } from "@/components/cart-context";
@@ -26,11 +26,14 @@ type ProductDetailProps = {
 };
 
 export function ProductDetail({ product, related }: ProductDetailProps) {
-  const { notify, openPanel } = useStore();
+  const { openPanel } = useStore();
   const { addItem } = useCart();
 
   const [selectedColour, setSelectedColour] = useState(product.variants[0]?.colour.name ?? "Default");
-  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedSize, setSelectedSize] = useState(
+    product.variants[0]?.sizes.length === 1 ? product.variants[0].sizes[0].size : "",
+  );
+  const options = useRef<HTMLDivElement>(null);
   const [qty, setQty] = useState(1);
   const [openAccordion, setOpenAccordion] = useState<string | null>("details");
   const [recentProducts, setRecentProducts] = useState<Product[]>([]);
@@ -82,7 +85,6 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
   const handleAddToBag = () => {
     if (!canAdd) return;
     addItem({ productId: product.id, colour: selectedColour, size: selectedSize, qty });
-    notify(`Added ${product.name} (${selectedSize}) to bag`);
     openPanel("bag");
   };
 
@@ -139,8 +141,8 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
   ];
 
   return (
-    <div className="container-x py-8 md:py-12">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+    <div className="container-x pt-3 pb-8 md:py-12">
+      <div className="grid grid-cols-1 gap-5 md:gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
           <ProductGallery images={activeVariant?.images ?? []} productName={product.name} />
         </div>
@@ -162,16 +164,16 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
             </span>
           </div>
 
-          <h1 className="text-display-l mt-3">{product.name}</h1>
+          <h1 className="text-display-l mt-2 md:mt-3">{product.name}</h1>
 
-          <p className="mt-3 flex items-baseline gap-3 text-xl font-semibold tabular-nums">
+          <p className="mt-2 flex items-baseline gap-3 text-lg md:mt-3 md:text-xl font-semibold tabular-nums">
             <span className={onSale ? "text-tomato" : ""}>{formatINR(effectivePrice(product))}</span>
             {onSale && <span className="text-base font-normal text-muted line-through">{formatINR(product.priceINR)}</span>}
           </p>
 
-          <p className="text-body-l mt-5 text-pretty text-muted">{product.description}</p>
+          <p className="text-body-l mt-5 hidden text-pretty text-muted md:block">{product.description}</p>
 
-          <div className="mt-8 border-t border-hairline pt-6">
+          <div ref={options} className="mt-4 scroll-mt-4 border-t border-hairline pt-4 md:mt-8 md:pt-6">
             <VariantSelectors
               variants={product.variants}
               selectedColour={selectedColour}
@@ -201,8 +203,8 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <div className="flex h-13 items-center rounded-full border border-hairline bg-paper px-1">
+          <div className="mt-4 flex flex-wrap items-center gap-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-4 max-md:border-t max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[calc(.75rem+env(safe-area-inset-bottom))] md:mt-6 md:gap-3">
+            <div className="flex h-12 items-center rounded-full border border-hairline bg-paper md:h-13 md:px-1">
               <button
                 type="button"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -211,7 +213,7 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
               >
                 <Minus className="size-4" aria-hidden="true" />
               </button>
-              <span className="w-8 text-center text-sm font-medium tabular-nums" aria-live="polite">
+              <span className="w-4 text-center text-sm font-medium tabular-nums md:w-8" aria-live="polite">
                 {qty}
               </span>
               <button
@@ -224,20 +226,31 @@ export function ProductDetail({ product, related }: ProductDetailProps) {
               </button>
             </div>
 
+            {!canAdd && productInStock && (
+              <button type="button" disabled className="hidden h-13 flex-1 rounded-full bg-foreground px-8 text-sm font-medium text-background opacity-45 md:block">
+                Select a size
+              </button>
+            )}
             <button
               type="button"
-              disabled={!canAdd}
-              onClick={handleAddToBag}
-              className="flex h-13 flex-1 items-center justify-center rounded-full bg-foreground px-8 text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:cursor-not-allowed disabled:opacity-45"
+              disabled={!productInStock}
+              onClick={() => {
+                if (canAdd) handleAddToBag();
+                else {
+                  options.current?.scrollIntoView({ block: "center" });
+                  options.current?.querySelector<HTMLButtonElement>('[aria-label="Size options"] button:enabled')?.focus({ preventScroll: true });
+                }
+              }}
+              className={`flex h-12 flex-1 items-center justify-center rounded-full bg-foreground px-2 text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-45 md:h-13 md:px-8 ${!canAdd && productInStock ? "md:hidden" : ""}`}
             >
               {!productInStock
                 ? "Sold out"
                 : selectedSize
-                  ? `Add to Bag · ${formatINR(effectivePrice(product) * qty)}`
+                  ? <>Add to Bag<span className="hidden md:inline">&nbsp;· {formatINR(effectivePrice(product) * qty)}</span></>
                   : "Select a size"}
             </button>
 
-            <WishlistButton productId={product.id} productName={product.name} className="size-13 border border-hairline" />
+            <WishlistButton productId={product.id} productName={product.name} className="border border-hairline md:size-13" />
           </div>
 
           <div className="mt-5 rounded-2xl border border-hairline bg-cloud px-4 py-3 text-xs text-muted">

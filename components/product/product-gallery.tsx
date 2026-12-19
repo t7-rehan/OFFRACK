@@ -59,7 +59,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="group relative aspect-[4/5] touch-pan-y overflow-hidden rounded-3xl bg-sand"
+        className="group relative aspect-[4/5] max-h-[50svh] touch-pan-y overflow-hidden rounded-2xl md:max-h-none md:rounded-3xl bg-sand"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >

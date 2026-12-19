@@ -15,19 +15,18 @@ export const metadata = {
 export default function ShopPage() {
   return (
     <main className="paper-grain flex-1">
-      <div className="container-x pt-6">
+      <div className="container-x hidden pt-6 md:block">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Shop" }]} />
       </div>
 
       <PageHeading
         title="Shop"
         eyebrow="Full Catalogue"
-        description="Small-run garments, heavy outerwear, shared essentials and accessories—built to be worn together."
         image="/images/campaign.webp"
         imageAlt="OFFRACK Cobalt Hour campaign editorial"
         objectPosition="50% 25%"
       >
-        <div className="flex flex-wrap gap-2" aria-label="Shop categories">
+        <div className="shop-rail flex flex-wrap gap-2" aria-label="Shop categories">
           <Link
             href="/shop"
             className="inline-flex h-10 items-center rounded-full border border-foreground bg-foreground px-5 text-sm font-medium text-background"

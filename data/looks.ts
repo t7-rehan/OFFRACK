@@ -1,109 +1,97 @@
-export type LookPin = {
-  productId: string;
-  /** Horizontal position in percent (0-100) relative to the look frame. */
-  x: number;
-  /** Vertical position in percent (0-100) relative to the look frame. */
-  y: number;
-};
+import { primaryImage, productById } from "@/data/products";
 
-export type Look = {
+type Look = {
   slug: string;
-  number: string;
   title: string;
+  collection: "Men" | "Women";
   description: string;
-  image: string;
   imageAlt: string;
-  productIds: string[];
-  pins: LookPin[];
+  // The lead product supplies the portrait. The rest are styling suggestions.
+  productIds: [string, ...string[]];
 };
 
-export const looks: Look[] = [
+const edits: Look[] = [
   {
-    slug: "the-city-edit",
-    number: "01",
-    title: "The City Edit",
-    description: "A long black coat over wide trousers and lug boots. Built for concrete and bad weather.",
-    image: "/images/look-1.webp",
-    imageAlt: "A model in a long black coat, black trousers and lug sole boots on a concrete rooftop",
-    productIds: ["long-wool-coat", "straight-trouser", "lug-boot"],
-    pins: [
-      { productId: "long-wool-coat", x: 54, y: 34 },
-      { productId: "straight-trouser", x: 46, y: 62 },
-      { productId: "lug-boot", x: 53, y: 86 },
-    ],
+    slug: "number-27",
+    title: "Number 27",
+    collection: "Men",
+    description: "A close-cut jersey meets a wide trouser. Tuck the hem in to keep the contrast sharp.",
+    imageAlt: "A navy number 27 jersey tucked into wide black trousers.",
+    productIds: ["heavy-jersey-tee", "straight-trouser", "rope-chain"],
   },
   {
-    slug: "gallery-opening",
-    number: "02",
-    title: "Gallery Opening",
-    description: "A charcoal overcoat, cream wide trousers and white sneakers. Quiet colour, loud shape.",
-    image: "/images/pov.webp",
-    imageAlt: "A model striding through a concrete underpass in a charcoal overcoat, cream wide trousers and white sneakers",
-    productIds: ["charcoal-overcoat", "cream-wide-trouser", "court-sneaker"],
-    pins: [
-      { productId: "charcoal-overcoat", x: 48, y: 36 },
-      { productId: "cream-wide-trouser", x: 55, y: 64 },
-      { productId: "court-sneaker", x: 47, y: 88 },
-    ],
+    slug: "high-summer",
+    title: "High Summer",
+    collection: "Women",
+    description: "Blue lenses pick up the tips of the shoes. Keep everything in between in shades of green.",
+    imageAlt: "Tinted wraparound glasses with a lime knit, sage trousers and blue heels.",
+    productIds: ["wrap-shades", "stone-cargo", "buckle-belt"],
+  },
+  {
+    slug: "washed-indigo",
+    title: "Washed Indigo",
+    collection: "Men",
+    description: "The faded panels take centre stage under a black half-zip. Leave the denim long enough to break over the shoe.",
+    imageAlt: "A black zip-neck sweater with faded blue jeans and dark trainers.",
+    productIds: ["washed-straight-jean", "fleece-crew", "field-watch"],
+  },
+  {
+    slug: "the-city-edit",
+    title: "The City Edit",
+    collection: "Women",
+    description: "Belt the coat high and button the collar all the way up. A lighter grey at the ankle breaks up the charcoal.",
+    imageAlt: "A belted charcoal overcoat layered over loose grey trousers.",
+    productIds: ["charcoal-overcoat", "wrap-shades", "field-watch"],
   },
   {
     slug: "studio-day",
-    number: "03",
     title: "Studio Day",
-    description: "A lilac knit polo with stone cargos and loafers. Easy, soft and a little bit sharp.",
-    image: "/images/look-3.webp",
-    imageAlt: "A model seated on a wooden bench in a lilac knit polo, stone cargo trousers and loafers",
-    productIds: ["lilac-polo", "stone-cargo", "penny-loafer"],
-    pins: [
-      { productId: "lilac-polo", x: 52, y: 34 },
-      { productId: "stone-cargo", x: 45, y: 60 },
-      { productId: "penny-loafer", x: 54, y: 85 },
-    ],
+    collection: "Men",
+    description: "Let a white sleeve show beneath the black tee. A narrow belt pulls the loose layers together.",
+    imageAlt: "A black tee layered over white sleeves with dark jeans and tan boots.",
+    productIds: ["core-tee", "washed-black-jean", "buckle-belt"],
   },
   {
     slug: "after-hours",
-    number: "04",
     title: "After Hours",
-    description: "A technical bomber, washed black jeans and lace-up boots. Dressed for the second half of the night.",
-    image: "/images/hero.webp",
-    imageAlt: "A model in a charcoal technical bomber, washed black jeans and black lace-up boots against a grey wall",
-    productIds: ["tech-bomber", "washed-black-jean", "lug-boot"],
-    pins: [
-      { productId: "tech-bomber", x: 50, y: 34 },
-      { productId: "washed-black-jean", x: 46, y: 62 },
-      { productId: "lug-boot", x: 52, y: 86 },
-    ],
+    collection: "Women",
+    description: "A high collar frames the shades. White piping on the shell carries the stripes up from the track pants.",
+    imageAlt: "A black shell with white piping, narrow sunglasses and striped track pants.",
+    productIds: ["shell-jacket", "wrap-shades", "straight-trouser"],
   },
   {
-    slug: "weekend-uniform",
-    number: "05",
-    title: "Weekend Uniform",
-    description: "An indigo overshirt, straight jeans, a black belt and a butter scarf. The easiest kind of outfit.",
-    image: "/images/look-4.webp",
-    imageAlt: "A model in an indigo denim overshirt, straight jeans, black belt and a butter yellow scarf on a tiled platform",
-    productIds: ["denim-set", "butter-scarf", "buckle-belt", "indigo-straight-jean"],
-    pins: [
-      { productId: "butter-scarf", x: 54, y: 24 },
-      { productId: "denim-set", x: 44, y: 38 },
-      { productId: "buckle-belt", x: 50, y: 52 },
-      { productId: "indigo-straight-jean", x: 52, y: 68 },
-    ],
+    slug: "gallery-opening",
+    title: "Gallery Opening",
+    collection: "Men",
+    description: "Keep the jacket short and the trousers full. A white sneaker echoes the jacket at the hem.",
+    imageAlt: "A white track jacket with black panels and full-length black trousers.",
+    productIds: ["straight-trouser", "tech-bomber", "field-watch"],
   },
   {
     slug: "off-duty",
-    number: "06",
-    title: "Off-Duty",
-    description: "A tomato track jacket, a cream pleated skirt and a canvas tote. Sunday on the way somewhere.",
-    image: "/images/look-2.webp",
-    imageAlt: "A woman in a tomato-red track jacket and a cream pleated skirt, holding a canvas tote, in a sunny courtyard",
-    productIds: ["track-jacket", "pleat-midi-skirt", "canvas-tote", "court-sneaker"],
-    pins: [
-      { productId: "track-jacket", x: 48, y: 34 },
-      { productId: "canvas-tote", x: 64, y: 50 },
-      { productId: "pleat-midi-skirt", x: 46, y: 62 },
-      { productId: "court-sneaker", x: 52, y: 87 },
-    ],
+    title: "Off Duty",
+    collection: "Women",
+    description: "A fitted grey tee leaves room for the oversized pockets and low waist of an olive cargo.",
+    imageAlt: "A grey fitted tee with olive cargo trousers outside a shop.",
+    productIds: ["stone-cargo", "rope-chain", "buckle-belt"],
+  },
+  {
+    slug: "weekend-uniform",
+    title: "Weekend Uniform",
+    collection: "Men",
+    description: "Light denim brings out the grey in the raglan sleeves. A low cap finishes the silhouette.",
+    imageAlt: "A black and grey raglan sweatshirt with baggy jeans and a baseball cap.",
+    productIds: ["loopback-sweatshirt", "washed-straight-jean", "field-watch"],
   },
 ];
 
-export const lookBySlug = (slug: string) => looks.find((l) => l.slug === slug);
+export const looks = edits.map((look, index) => {
+  const items = look.productIds.map((id) => {
+    const product = productById(id);
+    if (!product) throw new Error(`Unknown product ${id} in ${look.slug}`);
+    return product;
+  });
+  return { ...look, items, image: primaryImage(items[0]), number: String(index + 1).padStart(2, "0") };
+});
+
+export const lookBySlug = (slug: string) => looks.find((look) => look.slug === slug);

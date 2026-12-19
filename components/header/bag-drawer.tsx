@@ -21,7 +21,7 @@ export function BagDrawer() {
       className="panel-rounded"
     >
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b px-6 py-5">
+        <div className="flex items-center justify-between border-b px-4 py-3 md:px-6 md:py-5">
           <h2 className="text-display-s">
             Your bag <span className="text-muted tabular-nums">({count})</span>
           </h2>
@@ -49,13 +49,13 @@ export function BagDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y overflow-y-auto px-6">
+            <ul className="flex-1 divide-y overflow-y-auto overscroll-contain px-4 md:px-6">
               {lines.map((line) => {
                 const product = productById(line.productId);
                 if (!product) return null;
                 return (
-                  <li key={line.key} className="flex gap-4 py-5">
-                    <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-sand">
+                  <li key={line.key} className="flex gap-3 py-4 md:gap-4 md:py-5">
+                    <div className="relative h-24 w-[22%] shrink-0 md:w-24 overflow-hidden rounded-xl bg-sand">
                       <Image src={primaryImage(product)} alt="" fill sizes="96px" className="object-cover" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
@@ -68,9 +68,9 @@ export function BagDrawer() {
                             {line.colour} / {line.size} · {formatINR(effectivePrice(product))} each
                           </p>
                         </div>
-                        <p className="text-sm tabular-nums">{formatINR(effectivePrice(product) * line.qty)}</p>
+                        <p className="shrink-0 text-sm tabular-nums">{formatINR(effectivePrice(product) * line.qty)}</p>
                       </div>
-                      <div className="mt-auto flex items-center justify-between">
+                      <div className="mt-auto flex flex-wrap items-center justify-between">
                         <div className="flex items-center rounded-full border">
                           <button
                             type="button"
@@ -106,7 +106,7 @@ export function BagDrawer() {
               })}
             </ul>
 
-            <div className="border-t px-6 py-5">
+            <div className="border-t px-4 py-3 md:px-6 md:py-5">
               <div className="space-y-1.5 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-muted">Subtotal</span>

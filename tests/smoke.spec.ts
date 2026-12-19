@@ -80,7 +80,7 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("loader appears on route navigation and disappears, not on query/filter/cart updates", async ({ page }) => {
+  test("navigation and filters never leave a blocking loading screen", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await waitForLoaderGone(page);
 
@@ -89,13 +89,17 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
     await expect(page).toHaveURL(/\/new-in$/);
     await waitForLoaderGone(page);
 
-    // Query-string filter change should NOT show loader
+    // A local filter update does not start a route transition.
     await page.goto("/shop", { waitUntil: "domcontentloaded" });
     await waitForLoaderGone(page);
     const inStock = page.getByRole("checkbox", { name: "In stock only" });
+    await expect(inStock).toHaveCount(0);
+    await page.getByRole("button", { name: "Filters" }).click();
     await inStock.click();
-    await expect(page).toHaveURL(/inStock=1/);
     await expect(inStock).toBeChecked();
+    await page.getByRole("button", { name: /Show \d+ pieces/ }).click();
+    await expect(page).toHaveURL(/inStock=1/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("status", { name: "Loading" })).toHaveCount(0);
   });
 
@@ -175,15 +179,101 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
     expect([401, 503]).toContain(orderRes.status());
   });
 
+  test("only the centred outfit zooms, and selecting a neighbour restores the carousel", async ({ page }) => {
+    await page.goto("/");
+    const stage = page.locator("#looks-Men [aria-label='Outfit preview']");
+    await page.locator("#try-the-look").scrollIntoViewIfNeeded();
+    const side = stage.locator('[data-depth="1"] button').first();
+    const title = await side.getAttribute("aria-label");
+    await side.click();
+    const model = stage.getByRole("button", { name: /^Explore / });
+    await expect(model).toHaveAttribute("aria-expanded", "false");
+    expect(await model.getAttribute("aria-label")).toContain(title);
+    await model.click();
+    await expect(stage.locator("[data-zoom]")).toHaveCount(1);
+    await side.click();
+    await expect(stage.locator("[data-zoom]")).toHaveCount(0);
+  });
+
+  test("Looks filters the new portraits and adds the selected sizes together", async ({ page }) => {
+    await page.goto("/looks");
+    const main = page.getByRole("main");
+    const portraits = main.locator('a[href^="/looks/"] img');
+    await expect(portraits).toHaveCount(9);
+    await main.getByRole("button", { name: "Women" }).click();
+    await expect(portraits).toHaveCount(4);
+    await main.getByRole("button", { name: "Men", exact: true }).click();
+    await expect(portraits).toHaveCount(5);
+    await main.getByRole("link", { name: "Number 27" }).click();
+    await expect(main.getByRole("heading", { name: "Number 27" })).toBeVisible();
+    await expect(main.getByRole("button", { name: /Choose options/ })).toBeDisabled();
+    for (const select of await main.getByRole("combobox", { name: /^Colour for/ }).all()) {
+      await select.selectOption({ index: 1 });
+    }
+    for (const select of await main.getByRole("combobox", { name: /^Size for/ }).all()) {
+      await select.selectOption("M");
+    }
+    await main.getByRole("button", { name: /Add all to bag/ }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open bag, 3 items", includeHidden: true })).toHaveCount(1);
+  });
+
+  test.describe("Phone shopping", () => {
+    test.use({ isMobile: true, hasTouch: true, viewport: { width: 375, height: 812 } });
+
+    test("tapping a model zooms that outfit and its piece buttons", async ({ page }) => {
+      await page.goto("/");
+      const looks = page.locator("#try-the-look");
+      await looks.scrollIntoViewIfNeeded();
+      const model = looks.getByRole("button", { name: /^Explore / });
+      const original = await model.boundingBox();
+      await model.tap();
+      const zoom = page.getByRole("button", { name: "Zoom out" });
+      await expect.poll(async () => (await zoom.boundingBox())?.height).toBeGreaterThan(original!.height);
+      await page.getByRole("button", { name: /^Inspect / }).first().tap();
+      await expect(page.getByRole("button", { name: "View full look" })).toBeVisible();
+      await page.getByRole("button", { name: "Close outfit" }).tap();
+      await expect(zoom).toHaveCount(0);
+      await expect(model).toBeVisible();
+    });
+
+    test("filter drafts, sorting and Quick Add work by touch", async ({ page }) => {
+      await page.goto("/new-in");
+      const first = page.locator("main article").first();
+      await expect(first).toBeInViewport({ ratio: 0.8 });
+      const filter = page.getByRole("button", { name: "Filters", exact: true });
+      const sheet = page.getByRole("dialog");
+      await filter.tap();
+      await sheet.getByRole("button", { name: /^men$/i }).tap();
+      await sheet.getByRole("button", { name: "Close filters" }).tap();
+      await expect(page).not.toHaveURL(/gender=/);
+      await filter.tap();
+      await sheet.getByRole("button", { name: /^men$/i }).tap();
+      await sheet.getByRole("button", { name: /Show \d+ pieces/ }).tap();
+      await expect(page).toHaveURL(/gender=men/);
+      await page.getByLabel("Sort", { exact: true }).selectOption("price-asc");
+      await expect(page).toHaveURL(/sort=price-asc/);
+      await first.getByRole("button", { name: /Quick add/ }).tap();
+      await expect(sheet).toBeInViewport({ ratio: 0.95 });
+      await sheet.locator('[aria-label="Size options"] button:enabled').first().tap();
+      await sheet.getByRole("button", { name: /Add to Bag/ }).tap();
+      await expect(sheet).toHaveCount(0);
+      await page.getByRole("button", { name: "Open bag, 1 item" }).tap();
+      await expect(sheet.getByRole("link", { name: "Proceed to checkout" })).toBeInViewport();
+    });
+  });
+
   for (const width of [320, 375, 390, 430]) {
     test(`no horizontal overflow and centered navbar logo at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
-      for (const route of ["/", "/shop", "/product/cobalt-boxy-knit", "/login", "/bag"]) {
+      for (const route of ["/", "/shop", "/new-in", "/shop/accessories", "/product/cobalt-boxy-knit", "/login", "/bag", "/faqs"]) {
         await page.goto(route, { waitUntil: "domcontentloaded" });
         await waitForLoaderGone(page);
 
         const metrics = await page.evaluate(() => {
-          const overflow = document.documentElement.scrollWidth > window.innerWidth;
+          const overflow = document.documentElement.scrollWidth > window.innerWidth ||
+            Array.from(document.querySelectorAll("main h1, main h2, footer h3, .shop-rail")).some((el) =>
+              el.getBoundingClientRect().right > window.innerWidth + 1);
           const header = document.querySelector("header > div > div");
           const logo = document.querySelector('a[aria-label="OFFRACK home"]');
           const hRect = header?.getBoundingClientRect();

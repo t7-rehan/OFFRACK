@@ -24,14 +24,14 @@ const features = {
 
 function CollectionStrip({ segment }: { segment: keyof typeof features }) {
   return (
-    <div className="mt-8 grid grid-cols-3 gap-2 md:gap-4">
+    <div className="grid grid-cols-3 gap-1 md:mt-8 md:gap-4">
       {features[segment].map((photo) => (
-        <div key={photo.src} className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-sand md:rounded-3xl">
+        <div key={photo.src} className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-sand md:rounded-3xl">
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes="(min-width: 1440px) 438px, 32vw"
+            sizes="(min-width: 1440px) 438px, (min-width: 768px) 32vw, 15vw"
             className={"contain" in photo && photo.contain ? "bg-white object-contain" : "object-cover object-[50%_25%]"}
           />
         </div>
@@ -42,7 +42,7 @@ function CollectionStrip({ segment }: { segment: keyof typeof features }) {
 
 export function CategoryHeader({ category, productCount }: CategoryHeaderProps) {
   const chips = (
-    <div className="mt-6 flex flex-wrap gap-2" aria-label={`${category.title} subcategories`}>
+    <div className="shop-rail mt-3 flex flex-wrap gap-2 md:mt-6" aria-label={`${category.title} subcategories`}>
       <Link
         href={category.href}
         className="inline-flex h-9 items-center rounded-full border border-foreground bg-foreground px-4 text-xs font-medium text-background"
@@ -52,6 +52,7 @@ export function CategoryHeader({ category, productCount }: CategoryHeaderProps) 
       {category.subcategories.map((sub) => (
         <Link
           key={sub.slug}
+          prefetch={false}
           href={`${category.href}/${sub.slug}`}
           className="inline-flex h-9 items-center rounded-full border border-hairline bg-paper px-4 text-xs font-medium transition-colors hover:border-foreground"
         >
@@ -61,85 +62,41 @@ export function CategoryHeader({ category, productCount }: CategoryHeaderProps) 
     </div>
   );
 
-  if (category.id === "women" || category.id === "accessories") {
-    const header = (
-      <section className="border-b border-hairline bg-paper py-10 md:py-14">
+  const strip = category.id === "men" || category.id === "unisex";
+  const shared = category.id === "unisex";
+  return (
+    <>
+      <section className={`border-b border-hairline pt-4 pb-2 md:py-14 ${shared ? "bg-cloud" : "bg-paper"}`}>
         <div className="container-x">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: category.title }]} />
-          <div className="mt-6 grid items-center gap-8 md:grid-cols-12">
-            <div className="md:col-span-7">
-              <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">
-                {productCount} {productCount === 1 ? "piece" : "pieces"}
-              </p>
-              <h1 className="text-display-xl mt-2 text-[clamp(2.5rem,12vw,6rem)] md:text-[min(8vw,6rem)]">{category.title}</h1>
-              <p className="text-body-l mt-4 max-w-xl text-pretty text-muted">{category.description}</p>
-              {chips}
-            </div>
-            <div className="md:col-span-5">
-              <div className="relative aspect-[4/5] max-h-[460px] w-full overflow-hidden rounded-3xl bg-sand">
-                <Image
-                  src={category.image}
-                  alt={category.imageAlt}
-                  fill
-                  preload
-                  sizes="(min-width: 768px) 38vw, 100vw"
-                  className="object-cover"
-                  style={{ objectPosition: category.objectPosition }}
-                />
+          <Breadcrumbs className="hidden md:block" items={[{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: category.title }]} />
+          <div className={`grid grid-cols-[1fr_auto] items-center gap-x-2 md:mt-6 md:gap-x-8 ${strip ? "md:block" : "md:grid-cols-12"}`}>
+            <div className={strip ? "md:flex md:items-end md:justify-between md:gap-8" : "md:col-span-7 md:self-end"}>
+              <div>
+                <p className="hidden font-semibold tracking-[0.14em] text-muted uppercase md:block md:text-xs">
+                  {shared && "Shared rack · "}{productCount} {productCount === 1 ? "piece" : "pieces"}
+                </p>
+                <p className="text-[10px] font-semibold tracking-[0.14em] text-muted uppercase md:hidden">{shared ? "Shared rack" : "Collection"}</p>
+                <h1 className="text-display-xl mt-1 md:mt-2">{category.title}</h1>
+              </div>
+              <div className="hidden md:block">
+                {shared && <p className="text-editorial mb-3 text-3xl">{category.blurb}.</p>}
+                <p className={`text-body-l text-pretty text-muted ${strip ? "max-w-md" : "mt-4 max-w-xl"}`}>{category.description}</p>
               </div>
             </div>
+            {category.id === "men" || category.id === "unisex" ? (
+              <div className="w-[44vw] md:w-full"><CollectionStrip segment={category.id} /></div>
+            ) : (
+              <div className="relative aspect-[4/5] w-14 overflow-hidden rounded-xl bg-sand md:col-span-5 md:row-span-2 md:max-h-[460px] md:w-full md:rounded-3xl">
+                <Image src={category.image} alt={category.imageAlt} fill loading="eager"
+                  sizes="(min-width: 768px) 38vw, 56px" className="object-cover"
+                  style={{ objectPosition: category.objectPosition }} />
+              </div>
+            )}
+            <div className="col-span-full md:col-span-7 md:self-start">{chips}</div>
           </div>
         </div>
       </section>
-    );
-    return category.id === "accessories" ? (
-      <>
-        {header}
-        <MaterialStrip material={category.material} />
-      </>
-    ) : header;
-  }
-
-  if (category.id === "men") {
-    return (
-      <section className="border-b border-hairline bg-paper py-10 md:py-14">
-        <div className="container-x">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: category.title }]} />
-          <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">
-                {productCount} {productCount === 1 ? "piece" : "pieces"}
-              </p>
-              <h1 className="text-display-xl mt-2">{category.title}</h1>
-            </div>
-            <p className="text-body-l max-w-md text-pretty text-muted">{category.description}</p>
-          </div>
-          <CollectionStrip segment="men" />
-          {chips}
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="border-b border-hairline bg-cloud py-10 md:py-14">
-      <div className="container-x">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: category.title }]} />
-        <div className="mt-6 grid items-end gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">
-              Shared rack · {productCount} {productCount === 1 ? "piece" : "pieces"}
-            </p>
-            <h1 className="text-display-xl mt-2">{category.title}</h1>
-          </div>
-          <div className="lg:col-span-6">
-            <p className="text-editorial text-2xl text-foreground md:text-3xl">{category.blurb}.</p>
-            <p className="text-body-l mt-3 max-w-lg text-pretty text-muted">{category.description}</p>
-          </div>
-        </div>
-        <CollectionStrip segment="unisex" />
-        {chips}
-      </div>
-    </section>
+      {category.id === "accessories" && <MaterialStrip material={category.material} />}
+    </>
   );
 }

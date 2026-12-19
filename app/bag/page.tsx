@@ -21,10 +21,9 @@ export default function BagPage() {
       <PageHeading
         title={`Your Bag (${count})`}
         eyebrow="Shopping Bag"
-        description="Review your selected pieces before heading to our prototype checkout."
       />
 
-      <div className="container-x py-10 md:py-14">
+      <div className="container-x py-5 md:py-14">
         {items.length === 0 ? (
           <EmptyState
             title="Your bag is empty."
@@ -33,7 +32,7 @@ export default function BagPage() {
             actionHref="/shop"
           />
         ) : (
-          <div className="grid gap-10 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 md:gap-10 lg:grid-cols-12">
             <ul className="divide-y divide-hairline border-y border-hairline lg:col-span-8">
               {items.map((line) => {
                 const product = productById(line.productId);
@@ -43,13 +42,13 @@ export default function BagPage() {
                   <li key={line.key} className="flex gap-5 py-6">
                     <Link
                       href={`/product/${product.slug}`}
-                      className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-2xl bg-sand sm:w-28"
+                      className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-2xl bg-sand sm:w-28"
                     >
                       <Image src={primaryImage(product)} alt={product.name} fill sizes="112px" className="object-cover" />
                     </Link>
 
                     <div className="flex min-w-0 flex-1 flex-col justify-between">
-                      <div className="flex items-start justify-between gap-4">
+                      <div className="flex flex-wrap items-start justify-between gap-1 sm:gap-4">
                         <div>
                           <Link href={`/product/${product.slug}`} className="link-underline text-base font-medium">
                             {product.name}
@@ -64,7 +63,7 @@ export default function BagPage() {
                         <p className="text-base font-medium tabular-nums">{formatINR(unitPrice * line.qty)}</p>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between">
+                      <div className="mt-3 flex flex-wrap items-center justify-between">
                         <div className="flex items-center rounded-full border border-hairline bg-paper">
                           <button
                             type="button"
@@ -90,7 +89,7 @@ export default function BagPage() {
                         <button
                           type="button"
                           onClick={() => removeItem(line.key)}
-                          className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted transition-colors hover:bg-sand hover:text-foreground"
+                          className="inline-flex h-11 items-center gap-1.5 rounded-full sm:px-3 text-xs font-medium text-muted transition-colors hover:bg-sand hover:text-foreground"
                         >
                           <Trash2 className="size-3.5" aria-hidden="true" />
                           Remove

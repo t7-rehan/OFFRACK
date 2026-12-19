@@ -31,7 +31,7 @@ export function MobileMenu() {
                 alt="OFFRACK"
                 width={1024}
                 height={1024}
-                unoptimized
+                sizes="80px"
                 className="pointer-events-none absolute top-[-50%] left-[-9.5%] h-auto w-[119%] max-w-none mix-blend-multiply"
               />
             </div>
@@ -48,7 +48,7 @@ export function MobileMenu() {
 
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 pb-8">
           <p className="text-caption mt-5 text-muted">Shop</p>
-          <ul className="mt-2">
+          <ul className="mt-2 divide-y">
             <li>
               <Link
                 href="/shop"
@@ -65,7 +65,10 @@ export function MobileMenu() {
                   onClick={closePanel}
                   className="text-display-m flex min-h-13 items-center justify-between"
                 >
-                  {category.title}
+                  <span className="flex items-center gap-4 py-2">
+                    <Image src={category.image} alt="" width={48} height={56} className="h-14 w-12 rounded-lg object-cover object-top" />
+                    {category.title}
+                  </span>
                 </Link>
               </li>
             ))}

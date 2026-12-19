@@ -39,7 +39,7 @@ export default function AboutPage() {
             <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">Editorial Brand Story</p>
             <h1 className="text-display-xl mt-3 text-balance">
               Beyond the Ordinary.{" "}
-              <span className="text-editorial block text-[1.12em] font-medium text-cobalt">
+              <span className="block text-cobalt">
                 Outside the Rack.
               </span>
             </h1>

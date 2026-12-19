@@ -48,14 +48,15 @@ function UIProvider({ children }: { children: ReactNode }) {
     toastTimer.current = setTimeout(() => setToast(null), 3200);
   }, []);
 
-  const openBag = () => {
+  const openPanel = useCallback((next: Exclude<Panel, null>) => {
+    clearTimeout(toastTimer.current);
     setToast(null);
-    setPanel("bag");
-  };
+    setPanel(next);
+  }, []);
 
   const value = useMemo<UIContextValue>(
-    () => ({ panel, openPanel: setPanel, closePanel: () => setPanel(null), notify }),
-    [panel, notify],
+    () => ({ panel, openPanel, closePanel: () => setPanel(null), notify }),
+    [panel, notify, openPanel],
   );
 
   return (
@@ -73,7 +74,7 @@ function UIProvider({ children }: { children: ReactNode }) {
           >
             <span aria-hidden="true" className="size-2.5 rounded-full bg-butter" />
             {toast.message}
-            <button type="button" onClick={openBag} className="link-underline ml-1 text-butter">
+            <button type="button" onClick={() => openPanel("bag")} className="link-underline ml-1 shrink-0 text-butter">
               View bag
             </button>
           </p>

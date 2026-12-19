@@ -1,30 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { Mascot } from "@/components/mascot";
+import Image from "next/image";
 import { useInView } from "@/lib/use-in-view";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-/** Walks in from the left once when the footer scrolls into view, then stands still on the ground line. */
 export function FooterMascot() {
   const reduced = useReducedMotion();
   const { ref, seen } = useInView<HTMLDivElement>();
-  const [walking, setWalking] = useState(true);
-
-  const entering = !reduced && seen;
 
   return (
     <div
       ref={ref}
       aria-hidden="true"
-      className={`absolute bottom-[12%] left-[8%] w-24 md:w-32 ${
-        reduced ? "" : entering ? "mascot-enter" : "opacity-0"
+      className={`absolute bottom-[11%] left-[8%] aspect-[1.72] w-24 overflow-hidden mix-blend-multiply md:w-32 ${
+        reduced ? "" : seen ? "mascot-enter" : "opacity-0"
       }`}
-      onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) setWalking(false);
-      }}
     >
-      <Mascot moving={walking && !reduced} stride={0.55} className="w-full" />
+      {/* The top of the square logo contains the triceratops. */}
+      <Image src="/brand/offrack-official-logo.jpg" alt="" width={1024} height={1024}
+        sizes="220px" className="absolute top-[-73%] left-[-34%] w-[164%] max-w-none" />
     </div>
   );
 }

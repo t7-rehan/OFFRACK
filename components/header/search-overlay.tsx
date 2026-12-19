@@ -86,7 +86,7 @@ export function SearchOverlay() {
           <label htmlFor="site-search" className="sr-only">
             Search OFFRACK
           </label>
-          <div className="flex h-14 flex-1 items-center gap-3 rounded-full border bg-paper px-5">
+          <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full border bg-paper px-4 md:h-14 md:gap-3 md:px-5">
             <Search className="size-5 shrink-0" aria-hidden="true" />
             <input
               id="site-search"
@@ -96,14 +96,14 @@ export function SearchOverlay() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search bombers, knits, colours, bags"
-              className="h-full w-full bg-transparent text-base outline-none placeholder:text-muted"
+              className="h-full w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted"
             />
           </div>
           <button
             type="button"
             onClick={close}
             aria-label="Close search"
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-foreground text-background"
+            className="flex size-12 md:size-14 shrink-0 items-center justify-center rounded-full bg-foreground text-background"
           >
             <X className="size-5" aria-hidden="true" />
           </button>

@@ -44,6 +44,7 @@ export const shopCategories: ShopCategory[] = [
     subcategories: [
       sub("Tops"),
       sub("Shirts"),
+      sub("Polos"),
       sub("T-shirts"),
       sub("Dresses"),
       sub("Jeans"),
@@ -69,9 +70,7 @@ export const shopCategories: ShopCategory[] = [
     subcategories: [
       sub("T-shirts"),
       sub("Shirts"),
-      sub("Polos"),
       sub("Jeans"),
-      sub("Trousers"),
       sub("Shorts"),
       sub("Jackets"),
       sub("Hoodies"),

@@ -19,21 +19,13 @@ const navLinkBase =
 
 export function Navbar() {
   const pathname = usePathname();
-  const { openPanel } = useStore();
+  const { panel, openPanel } = useStore();
   const { count } = useCart();
   const { count: wishlistCount } = useWishlist();
   const { user, profile } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const shopTrigger = useRef<HTMLButtonElement>(null);
   const shell = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -54,19 +46,17 @@ export function Navbar() {
 
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-40 px-2.5 pt-3 min-[375px]:px-4 md:px-6 md:pt-4">
+      <header className="pointer-events-none sticky top-0 z-40 bg-paper md:bg-transparent md:px-6 md:pt-4">
         <div
           ref={shell}
           onMouseLeave={() => setMenuOpen(false)}
           className="pointer-events-auto relative mx-auto max-w-[1440px]"
         >
           <div
-            className={`grid h-[68px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-full border border-hairline bg-paper px-2.5 transition-shadow duration-200 min-[375px]:px-3.5 md:h-[80px] md:gap-7 md:px-7 lg:h-[88px] xl:h-[96px] xl:px-9 ${
-              scrolled ? "shadow-[0_8px_24px_-14px_rgb(23_23_23/0.18)]" : "shadow-none"
-            }`}
+            className="grid h-[60px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-b border-hairline bg-paper px-2 md:rounded-full md:border md:h-[80px] md:gap-7 md:px-7 lg:h-[88px] xl:h-[96px] xl:px-9 md:shadow-[0_8px_24px_-14px_rgb(23_23_23/0.18)]"
           >
             {/* LEFT GROUP */}
-            <div className="flex items-center justify-self-start gap-1 min-[375px]:gap-1.5 md:gap-8 lg:gap-6 xl:gap-10">
+            <div className="flex items-center justify-self-start md:gap-8 lg:gap-6 xl:gap-10">
               <button
                 type="button"
                 onClick={() => openPanel("menu")}
@@ -132,21 +122,21 @@ export function Navbar() {
               aria-label="OFFRACK home"
               className="inline-flex items-center justify-center justify-self-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-foreground"
             >
-              <div className="relative aspect-[1.68/1] h-[44px] max-w-[44vw] overflow-hidden md:h-[52px] lg:h-[60px] xl:h-[70px]">
+              <div className="relative aspect-[1.68/1] h-[41px] max-w-[36vw] overflow-hidden md:h-[52px] lg:h-[60px] xl:h-[70px]">
                 <Image
                   src="/brand/offrack-official-logo.jpg"
                   alt="OFFRACK"
                   width={1024}
                   height={1024}
-                  priority
-                  unoptimized
+                  loading="eager"
+                  sizes="(min-width: 768px) 140px, 86px"
                   className="pointer-events-none absolute top-[-50%] left-[-9.5%] h-auto w-[119%] max-w-none mix-blend-multiply"
                 />
               </div>
             </Link>
 
             {/* RIGHT GROUP */}
-            <div className="flex items-center justify-self-end gap-1 min-[375px]:gap-1.5 lg:gap-1.5 xl:gap-2">
+            <div className="flex items-center justify-self-end md:gap-1 lg:gap-1.5 xl:gap-2">
               <Link
                 href="/looks"
                 onMouseEnter={() => setMenuOpen(false)}
@@ -162,7 +152,7 @@ export function Navbar() {
               <Link
                 href="/wishlist"
                 aria-label={`Wishlist, ${wishlistCount} ${wishlistCount === 1 ? "item" : "items"}`}
-                className="relative hidden size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand md:flex"
+                className="relative flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand"
               >
                 <Heart className="size-5" strokeWidth={1.5} aria-hidden="true" />
                 {wishlistCount > 0 && (
@@ -187,7 +177,7 @@ export function Navbar() {
               <Link
                 href={user ? "/account" : "/login"}
                 aria-label="Account"
-                className="relative flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand"
+                className="relative hidden md:flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand"
               >
                 {user ? (
                   avatarUrl ? (
@@ -212,13 +202,13 @@ export function Navbar() {
                 type="button"
                 onClick={() => openPanel("bag")}
                 aria-label={bagLabel}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-2.5 text-[14px] font-medium text-background transition-colors hover:bg-foreground/85 md:gap-2.5 md:pr-2 md:pl-5 xl:text-[15px]"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[14px] font-medium transition-colors hover:bg-sand md:w-auto md:bg-foreground md:text-background md:hover:bg-foreground/85 md:gap-2.5 md:pr-2 md:pl-5 xl:text-[15px]"
               >
-                <ShoppingBag className="size-[18px] md:hidden" strokeWidth={1.5} aria-hidden="true" />
+                <ShoppingBag className="size-5 md:hidden" strokeWidth={1.5} aria-hidden="true" />
                 <span className="hidden md:inline">Bag</span>
                 <span
                   aria-hidden="true"
-                  className="flex size-6 items-center justify-center rounded-full bg-butter text-[12px] font-semibold text-foreground tabular-nums"
+                  className="absolute top-0 right-0 flex size-[18px] items-center justify-center rounded-full bg-butter text-[10px] font-semibold text-foreground tabular-nums md:static md:size-6 md:text-xs"
                 >
                   {count}
                 </span>
@@ -226,20 +216,20 @@ export function Navbar() {
             </div>
           </div>
 
-          <MegaMenu
+          {menuOpen && <MegaMenu
             open={menuOpen}
             onClose={() => {
               setMenuOpen(false);
               shopTrigger.current?.focus();
             }}
             onNavigate={() => setMenuOpen(false)}
-          />
+          />}
         </div>
       </header>
 
-      <SearchOverlay />
-      <BagDrawer />
-      <MobileMenu />
+      {panel === "search" && <SearchOverlay />}
+      {panel === "bag" && <BagDrawer />}
+      {panel === "menu" && <MobileMenu />}
     </>
   );
 }

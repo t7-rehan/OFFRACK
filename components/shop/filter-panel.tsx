@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { PanelDialog } from "@/components/panel-dialog";
 import { X } from "lucide-react";
 import { anySubcategoryLabel } from "@/data/categories";
 import { formatINR } from "@/data/products";
@@ -14,8 +14,8 @@ type FilterPanelProps = {
   hideGender?: boolean;
   hideCategory?: boolean;
   hideType?: boolean;
-  mobileOpen: boolean;
-  onCloseMobile: () => void;
+  onClose: () => void;
+  onApply: () => void;
   resultCount: number;
 };
 
@@ -31,34 +31,14 @@ export function FilterPanel({
   hideGender = false,
   hideCategory = false,
   hideType = false,
-  mobileOpen,
-  onCloseMobile,
+  onClose,
+  onApply,
   resultCount,
 }: FilterPanelProps) {
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseMobile();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [mobileOpen, onCloseMobile]);
-
   const activeMaxPrice = filters.maxPrice ?? facets.maxPrice;
 
   const content = (
-    <div className="flex flex-col gap-7">
-      <div className="flex items-center justify-between border-b border-hairline pb-3">
-        <h2 className="text-xs font-semibold tracking-[0.14em] uppercase">Filters</h2>
-        <button
-          type="button"
-          onClick={onReset}
-          className="link-underline text-xs font-medium text-muted hover:text-foreground"
-        >
-          Clear all
-        </button>
-      </div>
-
+    <div className="flex flex-col gap-6 max-lg:[&_button]:min-h-11">
       {!hideCategory && facets.categories.length > 1 && (
         <fieldset>
           <legend className="text-xs font-semibold tracking-wider text-muted uppercase">Category</legend>
@@ -114,7 +94,7 @@ export function FilterPanel({
       {!hideType && facets.subcategories.length > 1 && (
         <fieldset>
           <legend className="text-xs font-semibold tracking-wider text-muted uppercase">Product type</legend>
-          <div className="mt-3 flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pr-1">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {facets.subcategories.map((sub) => {
               const active = filters.type === sub;
               return (
@@ -237,39 +217,24 @@ export function FilterPanel({
   );
 
   return (
-    <>
-      <aside aria-label="Product filters" className="hidden w-64 shrink-0 lg:block">
-        <div className="sticky top-28">{content}</div>
-      </aside>
-
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
-          <div className="absolute inset-0 bg-foreground/40 backdrop-blur-xs" onClick={onCloseMobile} />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-hairline bg-paper">
-            <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
-              <span className="text-sm font-semibold">Filters</span>
-              <button
-                type="button"
-                onClick={onCloseMobile}
-                aria-label="Close filters"
-                className="flex size-9 items-center justify-center rounded-full bg-sand"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-5">{content}</div>
-            <div className="border-t border-hairline px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-              <button
-                type="button"
-                onClick={onCloseMobile}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-foreground text-sm font-medium text-background"
-              >
-                Show {resultCount} {resultCount === 1 ? "piece" : "pieces"}
-              </button>
-            </div>
-          </div>
+    <PanelDialog open label="Filters" variant="sheet" onClose={onClose}>
+      <div className="flex max-h-[88dvh] flex-col">
+        <div className="flex items-center justify-between gap-4 border-b px-5 py-3">
+          <h2 className="flex-1 font-display text-xl font-semibold">Filters</h2>
+          <button type="button" onClick={onReset} className="h-11 text-sm underline">Clear all</button>
+          <button type="button" onClick={onClose} aria-label="Close filters"
+            className="grid size-11 place-items-center rounded-full bg-sand">
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
-      )}
-    </>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">{content}</div>
+        <div className="border-t px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <button type="button" onClick={onApply}
+            className="h-12 w-full rounded-full bg-foreground text-sm font-medium text-background">
+            Show {resultCount} {resultCount === 1 ? "piece" : "pieces"}
+          </button>
+        </div>
+      </div>
+    </PanelDialog>
   );
 }

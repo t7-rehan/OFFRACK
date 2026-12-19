@@ -21,20 +21,20 @@ export function PageHeading({
   children,
 }: PageHeadingProps) {
   return (
-    <section className="border-b border-hairline bg-paper py-10 md:py-14">
+    <section className="border-b border-hairline bg-paper py-5 md:py-14">
       <div className="container-x">
-        <div className={image ? "grid items-end gap-8 lg:grid-cols-12" : ""}>
-          <div className={image ? "lg:col-span-7" : "max-w-3xl"}>
+        <div className={image ? "grid grid-cols-1 items-end gap-5 md:gap-8 lg:grid-cols-12" : ""}>
+          <div className={image ? "min-w-0 lg:col-span-7" : "min-w-0 max-w-3xl"}>
             {eyebrow && (
               <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">{eyebrow}</p>
             )}
             <h1 className="text-display-xl mt-2 text-balance">{title}</h1>
-            {description && <p className="text-body-l mt-4 max-w-xl text-pretty text-muted">{description}</p>}
-            {children && <div className="mt-6">{children}</div>}
+            {description && <p className="text-body-l mt-3 max-w-xl text-pretty text-muted md:mt-4">{description}</p>}
+            {children && <div className="mt-3 md:mt-6">{children}</div>}
           </div>
 
           {image && (
-            <div className="lg:col-span-5">
+            <div className="hidden md:block lg:col-span-5">
               <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-sand">
                 <Image
                   src={image}

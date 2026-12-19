@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Check, Plus, X } from "lucide-react";
+import { memo, useState } from "react";
+import { Plus, X } from "lucide-react";
+import { PanelDialog } from "@/components/panel-dialog";
+import { VariantSelectors } from "@/components/product/variant-selectors";
 import { useStore } from "@/components/store-provider";
 import { useCart } from "@/components/cart-context";
 import { WishlistButton } from "@/components/wishlist-button";
@@ -18,51 +20,21 @@ import {
   type Product,
 } from "@/data/products";
 
-export function ProductCard({
+export const ProductCard = memo(function ProductCard({
   product,
   sizes: imageSizes = "(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw",
 }: { product: Product; sizes?: string }) {
-  const { notify } = useStore();
-  const { addItem } = useCart();
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [selectedColour, setSelectedColour] = useState(product.variants[0]?.colour.name ?? "Default");
-  const [selectedSize, setSelectedSize] = useState(
-    () => product.variants[0]?.sizes.find((s) => s.inStock)?.size ?? product.variants[0]?.sizes[0]?.size ?? "",
-  );
-  const [justAdded, setJustAdded] = useState(false);
-
   const primary = primaryImage(product);
   const secondary = secondaryImage(product);
   const onSale = isOnSale(product);
   const inStock = hasStock(product);
-  const activeVariant = product.variants.find((v) => v.colour.name === selectedColour) ?? product.variants[0];
-  const sizes = activeVariant?.sizes ?? [];
-
-  const handleColourChange = (colourName: string) => {
-    setSelectedColour(colourName);
-    const variant = product.variants.find((v) => v.colour.name === colourName);
-    const currentAvailable = variant?.sizes.find((s) => s.size === selectedSize && s.inStock);
-    if (!currentAvailable) {
-      const firstAvailable = variant?.sizes.find((s) => s.inStock)?.size ?? variant?.sizes[0]?.size ?? "";
-      setSelectedSize(firstAvailable);
-    }
-  };
-
-  const handleConfirmAdd = () => {
-    if (!selectedSize) return;
-    addItem({ productId: product.id, colour: selectedColour, size: selectedSize });
-    notify(`Added ${product.name} (${selectedSize}) to bag`);
-    setJustAdded(true);
-    setTimeout(() => {
-      setJustAdded(false);
-      setPickerOpen(false);
-    }, 650);
-  };
 
   return (
     <article className="group relative">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand md:rounded-3xl">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-sand md:rounded-3xl">
         <Link
+          prefetch={false}
           href={`/product/${product.slug}`}
           className="absolute inset-0"
           aria-label={`${product.name}, ${formatINR(effectivePrice(product))}`}
@@ -88,14 +60,14 @@ export function ProductCard({
           )}
         </Link>
 
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <div className="pointer-events-none absolute top-2 left-2 md:top-3 md:left-3 flex flex-wrap gap-1.5">
           {onSale && (
-            <span className="rounded-full bg-tomato px-3 py-1 text-xs font-semibold tracking-wide text-paper uppercase">
+            <span className="rounded-full bg-tomato px-2 py-0.5 text-[10px] md:px-3 md:py-1 md:text-xs font-semibold tracking-wide text-paper uppercase">
               Sale
             </span>
           )}
           {product.isNew && (
-            <span className="rounded-full bg-butter px-3 py-1 text-xs font-semibold tracking-wide text-foreground uppercase">
+            <span className="rounded-full bg-butter px-2 py-0.5 text-[10px] md:px-3 md:py-1 md:text-xs font-semibold tracking-wide text-foreground uppercase">
               New
             </span>
           )}
@@ -104,111 +76,33 @@ export function ProductCard({
         <WishlistButton
           productId={product.id}
           productName={product.name}
-          className="absolute top-2 right-2"
+          className="absolute top-0 right-0 md:top-2 md:right-2 max-md:bg-transparent max-md:backdrop-blur-none max-md:before:absolute max-md:before:inset-1.5 max-md:before:rounded-full max-md:before:bg-paper/95 max-md:[&>svg]:relative max-md:[&>svg]:size-4"
         />
 
-        {!pickerOpen ? (
-          <button
-            type="button"
-            disabled={!inStock}
-            onClick={() => setPickerOpen(true)}
-            aria-label={inStock ? `Quick add ${product.name} to bag` : `${product.name} is sold out`}
-            className="absolute right-3 bottom-3 left-3 flex h-11 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-all hover:bg-foreground/85 focus-visible:translate-y-0 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:bg-foreground/60 lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100"
-          >
-            {inStock ? (
-              <>
-                <Plus className="size-4" aria-hidden="true" />
-                Quick add
-              </>
-            ) : (
-              "Sold out"
-            )}
-          </button>
-        ) : (
-          <div
-            role="dialog"
-            aria-label={`Select options for ${product.name}`}
-            className="absolute inset-x-2.5 bottom-2.5 z-10 rounded-2xl border border-hairline bg-paper p-3 shadow-lg"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold tracking-wide uppercase">Quick add</span>
-              <button
-                type="button"
-                onClick={() => setPickerOpen(false)}
-                aria-label="Close quick add"
-                className="flex size-9 items-center justify-center rounded-full hover:bg-sand"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            {product.variants.length > 1 && (
-              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Select colour">
-                {product.variants.map((v) => {
-                  const active = v.colour.name === selectedColour;
-                  return (
-                    <button
-                      key={v.colour.name}
-                      type="button"
-                      onClick={() => handleColourChange(v.colour.name)}
-                      aria-pressed={active}
-                      aria-label={v.colour.name}
-                      title={v.colour.name}
-                      className={`size-5 rounded-full border transition-transform ${
-                        active ? "scale-110 ring-2 ring-foreground ring-offset-1" : "border-foreground/25"
-                      }`}
-                      style={{ backgroundColor: v.colour.hex }}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Select size">
-              {sizes.map((s) => {
-                const active = s.size === selectedSize;
-                return (
-                  <button
-                    key={s.size}
-                    type="button"
-                    disabled={!s.inStock}
-                    onClick={() => setSelectedSize(s.size)}
-                    aria-pressed={active}
-                    className={`h-8 min-w-9 rounded-full border px-2 text-xs font-medium transition-colors ${
-                      active
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-hairline bg-paper hover:border-foreground"
-                    } disabled:cursor-not-allowed disabled:opacity-35 disabled:line-through`}
-                  >
-                    {s.size}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleConfirmAdd}
-              disabled={!selectedSize}
-              className="mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-xs font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-45"
-            >
-              {justAdded ? (
-                <>
-                  <Check className="size-3.5" aria-hidden="true" />
-                  Added
-                </>
-              ) : (
-                `Add · ${formatINR(effectivePrice(product))}`
-              )}
-            </button>
-          </div>
-        )}
+        <button
+          type="button"
+          disabled={!inStock}
+          onClick={() => setPickerOpen(true)}
+          aria-haspopup="dialog"
+          aria-label={inStock ? `Quick add ${product.name} to bag` : `${product.name} is sold out`}
+          className="absolute right-1 bottom-1 flex h-11 items-center justify-center gap-2 rounded-full text-sm font-medium text-background outline-offset-[-2px] max-lg:disabled:bg-foreground/70 max-lg:disabled:px-3 lg:inset-x-3 lg:bottom-3 lg:bg-foreground lg:transition-opacity lg:hover:bg-foreground/85 lg:disabled:bg-foreground/60 lg:pointer-fine:opacity-0 lg:pointer-fine:group-hover:opacity-100 lg:pointer-fine:focus-visible:opacity-100"
+        >
+          {inStock ? (
+            <>
+              <span className="grid size-11 place-items-center rounded-full max-lg:border-4 max-lg:border-transparent max-lg:bg-foreground max-lg:bg-clip-padding lg:size-auto">
+                <Plus className="size-5 lg:size-4" aria-hidden="true" />
+              </span>
+              <span className="hidden lg:inline">Quick add</span>
+            </>
+          ) : "Sold out"}
+        </button>
       </div>
+      {pickerOpen && <QuickAdd product={product} onClose={() => setPickerOpen(false)} />}
 
-      <div className="mt-4 flex items-start justify-between gap-3">
+      <div className="mt-2 flex flex-col items-start justify-between gap-1.5 md:mt-4 xl:flex-row xl:gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-[15px] font-medium">
-            <Link href={`/product/${product.slug}`} className="link-underline">
+          <h3 className="text-[13px] leading-tight font-medium md:text-[15px]">
+            <Link prefetch={false} href={`/product/${product.slug}`} className="link-underline">
               {product.name}
             </Link>
           </h3>
@@ -217,12 +111,12 @@ export function ProductCard({
             {onSale && <span className="text-muted line-through">{formatINR(product.priceINR)}</span>}
           </p>
         </div>
-        <ul aria-label="Available colours" className="mt-1 flex shrink-0 items-center gap-1.5">
+        <ul aria-label="Available colours" className="flex shrink-0 items-center gap-1 md:mt-1 md:gap-1.5">
           {productColours(product).map((colour) => (
             <li key={colour.name}>
               <span
                 title={colour.name}
-                className="block size-3.5 rounded-full border border-foreground/20"
+                className="block size-3 md:size-3.5 rounded-full border border-foreground/20"
                 style={{ backgroundColor: colour.hex }}
               />
               <span className="sr-only">{colour.name}</span>
@@ -231,5 +125,49 @@ export function ProductCard({
         </ul>
       </div>
     </article>
+  );
+});
+
+function QuickAdd({ product, onClose }: { product: Product; onClose: () => void }) {
+  const { notify } = useStore();
+  const { addItem } = useCart();
+  const [variant, setVariant] = useState(product.variants[0]);
+  const [size, setSize] = useState(variant.sizes.length === 1 ? variant.sizes[0].size : "");
+  const available = variant.sizes.some((option) => option.size === size && option.inStock);
+
+  return (
+    <PanelDialog open label={`Quick add ${product.name}`} variant="sheet" onClose={onClose}>
+      <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+        <div className="mb-5 flex items-center gap-3 border-b pb-4">
+          <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl">
+            <Image src={variant.images[0]} alt="" fill sizes="64px" className="object-cover" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-display text-lg leading-tight font-semibold">{product.name}</h3>
+            <p className="mt-1 text-sm">{formatINR(effectivePrice(product))}</p>
+          </div>
+          <button type="button" aria-label="Close quick add" onClick={onClose}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-sand">
+            <X size={18} />
+          </button>
+        </div>
+        <VariantSelectors variants={product.variants} selectedColour={variant.colour.name}
+          selectedSize={size} onSelectSize={setSize} onSelectColour={(colour) => {
+            const next = product.variants.find((v) => v.colour.name === colour);
+            if (!next) return;
+            setVariant(next);
+            if (!next.sizes.some((s) => s.size === size && s.inStock)) setSize("");
+          }} />
+        <button type="button" disabled={!available}
+          onClick={() => {
+            addItem({ productId: product.id, colour: variant.colour.name, size });
+            onClose();
+            notify(`Added ${product.name} (${size}) to bag`);
+          }}
+          className="mt-6 h-13 w-full rounded-full bg-foreground text-sm font-semibold text-background disabled:opacity-50">
+          {available ? `Add to Bag · ${formatINR(effectivePrice(product))}` : "Select a size"}
+        </button>
+      </div>
+    </PanelDialog>
   );
 }

@@ -150,10 +150,10 @@ export default function CheckoutPage() {
         }
       />
 
-      <div className="container-x py-10 md:py-14">
+      <div className="container-x py-5 md:py-14">
         <div
           role="note"
-          className="mb-8 flex items-start gap-3 rounded-2xl border border-foreground/20 bg-butter/40 px-5 py-4 text-sm"
+          className="mb-5 flex items-start md:mb-8 gap-3 rounded-2xl border border-foreground/20 bg-butter/40 px-5 py-4 text-sm"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>
@@ -209,7 +209,7 @@ export default function CheckoutPage() {
             actionHref="/shop"
           />
         ) : (
-          <div className="grid gap-10 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-6 md:gap-10 lg:grid-cols-12">
             <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-7">
               <FormError message={error} />
 

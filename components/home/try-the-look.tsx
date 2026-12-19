@@ -18,15 +18,16 @@ const wrap = (index: number, count: number) => ((index % count) + count) % count
 const travelMs = 620;
 
 function startExposure(event: TransitionEvent<HTMLDivElement>, destination: number) {
-  if (event.target !== event.currentTarget || event.propertyName !== "left") return;
+  if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
   const figure = event.currentTarget;
+  if (figure.dataset.zoom || window.matchMedia("(max-width: 767px)").matches) return;
   const animation = figure.querySelector<SVGAnimateElement>("animate");
   const filter = animation?.closest("filter");
   const floor = figure.offsetParent;
   if (!animation || !filter || !floor) return;
 
   // Approximate a short horizontal camera exposure from the remaining screen travel.
-  const distance = Math.abs(floor.clientWidth * destination / 100 - figure.offsetLeft);
+  const distance = floor.clientWidth * Math.max(0.3, Math.abs(destination - 50) / 100);
   const peak = Math.min(8, distance * 11 / travelMs);
   animation.setAttribute("values", `0 0;${peak} 0;${peak * 0.35} 0;0 0;0 0`);
   figure.style.setProperty("--exposure", `url("#${filter.id}")`);
@@ -34,20 +35,21 @@ function startExposure(event: TransitionEvent<HTMLDivElement>, destination: numb
 }
 
 function finishExposure(event: TransitionEvent<HTMLDivElement>) {
-  if (event.target === event.currentTarget && event.propertyName === "left") {
+  if (event.target === event.currentTarget && event.propertyName === "transform") {
     event.currentTarget.style.removeProperty("--exposure");
   }
 }
 
 export function TryTheLook() {
   const [collection, setCollection] = useState<Collection>("Men");
+  const { ref, seen } = useInView<HTMLElement>("500px");
 
   return (
-    <section id="try-the-look" aria-labelledby="try-the-look-heading" className={styles.lookbook}>
+    <section ref={ref} id="try-the-look" aria-labelledby="try-the-look-heading" className={styles.lookbook}>
       <div className={`container-x ${styles.header}`}>
         <div>
           <h2 id="try-the-look-heading" className="text-display-l">
-            Try the <span className="text-editorial text-cobalt">Look.</span>
+            Try the <span className="text-cobalt">Look.</span>
           </h2>
           <p>{cutoutLooks[collection].length} looks, styled head to toe. Select a look to explore the pieces.</p>
         </div>
@@ -62,17 +64,18 @@ export function TryTheLook() {
       </div>
       {collections.map((name) => (
         <div key={name} id={`looks-${name}`} hidden={collection !== name}>
-          <LookCarousel collection={name} visible={collection === name} />
+          {seen && <LookCarousel collection={name} visible={collection === name} />}
         </div>
       ))}
     </section>
   );
 }
 
-function PiecePreview({ look, pin, onClose }: {
+function PiecePreview({ look, pin, onClose, onAdded }: {
   look: CutoutLook;
   pin: CutoutLook["pins"][number];
   onClose: () => void;
+  onAdded: () => void;
 }) {
   const [fullLook, setFullLook] = useState(false);
   const { addItem } = useCart();
@@ -89,12 +92,13 @@ function PiecePreview({ look, pin, onClose }: {
       return;
     }
     addItem({ productId: similar.id, colour: variant.colour.name, size });
+    onAdded();
     notify(`Added ${similar.name} (${size}) to bag`);
   }
 
   return (
     <div role="dialog" aria-label={pin.name}
-      className="absolute top-1/2 left-1/2 z-30 w-[min(21rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-hairline bg-paper p-3 shadow-xl md:right-[5%] md:left-auto md:w-[min(20rem,34vw)] md:translate-x-0 lg:left-[calc(50%+125px)] lg:right-auto">
+      className="absolute bottom-4 left-1/2 z-30 max-h-[94%] w-[min(21rem,calc(100%-2rem))] -translate-x-1/2 overflow-y-auto rounded-2xl border border-hairline bg-paper p-3 shadow-xl md:top-1/2 md:right-[4%] md:bottom-auto md:left-auto md:w-[min(20rem,32vw)] md:translate-x-0 md:-translate-y-1/2">
       <button type="button" onClick={onClose} aria-label="Close piece details"
         className="absolute top-1 right-1 z-10 grid size-9 place-items-center rounded-full hover:bg-sand">
         <X size={16} aria-hidden="true" />
@@ -144,39 +148,45 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
   const ring = [...looks, ...looks];
   const [position, setPosition] = useState(0);
   const [playPreference, setPlayPreference] = useState<boolean | null>(null);
-  const [inspecting, setInspecting] = useState(false);
-  const [selectedPin, setSelectedPin] = useState<CutoutLook["pins"][number] | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [pin, setPin] = useState<CutoutLook["pins"][number] | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [figureFocused, setFigureFocused] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  const pinButton = useRef<HTMLButtonElement | null>(null);
-  const pointer = useRef<{ id: number; x: number } | null>(null);
+  const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const reduced = useReducedMotion();
   const { ref, inView } = useInView<HTMLElement>();
   const playing = playPreference ?? !reduced;
-  const advancing = playing && visible && inView && !inspecting && !figureFocused;
+  const advancing = playing && visible && inView && !zoomed && !figureFocused;
   const index = position % looks.length;
 
+  function closeZoom() {
+    setPin(null);
+    setZoomed(false);
+    stage.current?.focus({ preventScroll: true });
+  }
+
+  function closePiece() {
+    setPin(null);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
   function move(delta: number) {
+    setZoomed(false);
+    setPin(null);
     if (stage.current?.contains(document.activeElement)) {
       stage.current.focus({ preventScroll: true });
     }
     setPosition((previous) => wrap(previous + delta, ring.length));
-    setInspecting(false);
-    setSelectedPin(null);
-  }
-
-  function closePiece() {
-    setSelectedPin(null);
-    pinButton.current?.focus();
   }
 
   return (
     <section ref={ref} aria-label={`${collection}'s looks`} aria-roledescription="carousel"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          if (selectedPin) closePiece();
-          else setInspecting(false);
+          if (pin) closePiece();
+          else if (zoomed) closeZoom();
         }
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.preventDefault();
@@ -187,16 +197,17 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
           suppressClick.current = false;
-          if ((event.target as HTMLElement).closest('[role="dialog"], [data-pin]')) return;
-          pointer.current = { id: event.pointerId, x: event.clientX };
+          if ((event.target as Element).closest('[role="dialog"], [data-control]')) return;
+          pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
         }}
         onPointerMove={(event) => {
           if (pointer.current?.id !== event.pointerId) return;
           const delta = event.clientX - pointer.current.x;
           if (Math.abs(delta) < Math.max(36, event.currentTarget.clientWidth * 0.06)) return;
+          if (Math.abs(event.clientY - pointer.current.y) > Math.abs(delta)) return;
           event.currentTarget.setPointerCapture(event.pointerId);
           suppressClick.current = true;
-          pointer.current.x = event.clientX;
+          pointer.current = null;
           move(delta > 0 ? -1 : 1);
         }}
         onPointerUp={() => { pointer.current = null; }}
@@ -205,7 +216,7 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
         onClickCapture={(event) => {
           if (event.detail && suppressClick.current) event.stopPropagation();
         }}
-        onFocus={(event) => setFigureFocused(event.target !== event.currentTarget)}
+        onFocus={(event) => setFigureFocused(event.target !== event.currentTarget && event.target.matches(":focus-visible"))}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFigureFocused(false);
         }}
@@ -215,21 +226,20 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
           const depth = Math.abs(offset);
           const angle = (2 * Math.PI * offset) / ring.length;
           const centered = depth === 0;
+          const inspecting = centered && zoomed;
           const back = depth > ring.length / 4;
           const destination = 50 + 46 * Math.sin(angle);
           const filterId = `look-motion-${collection}-${slot}`;
           return (
-            <div key={slot} className={styles.figure} aria-hidden={!centered}
+            <div key={slot} className={styles.figure} data-depth={depth} data-zoom={inspecting || undefined} aria-hidden={!centered}
               onTransitionRun={(event) => startExposure(event, destination)}
               onTransitionEnd={finishExposure}
               onTransitionCancel={finishExposure}
               style={{
-                left: `${destination}%`,
-                bottom: `${6 + 4 * (1 - Math.cos(angle))}%`,
                 aspectRatio: `${look.width} / ${look.height}`,
-                transform: `translateX(-50%) scale(${0.875 ** depth})`,
+                transform: `translate3d(calc(-50% + ${destination - 50}vw), ${inspecting ? 4.5 : -4 * (1 - Math.cos(angle)) / 0.87}%, 0) scale(${inspecting ? 1.14 : 0.875 ** depth})`,
                 filter: `blur(${back ? 2.8 : depth * 0.95}px) brightness(${1 - Math.min(depth, 3) * 0.018})`,
-                opacity: back ? 0.25 : 1,
+                opacity: zoomed && !centered ? (back ? 0 : 0.42) : back ? 0.25 : 1,
                 zIndex: 10 - depth,
                 "--travel": `${travelMs}ms`,
                 "--cutout": `url("/images/lookbook/${look.slug}.webp")`,
@@ -247,36 +257,38 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
               </svg>
               <div className={styles.exposure}>
                 <button type="button" className={styles.model} tabIndex={centered ? 0 : -1}
-                  aria-label={centered ? `Explore ${look.title}. ${look.description}` : look.title}
+                  aria-label={inspecting ? "Zoom out" : centered ? `Explore ${look.title}. ${look.description}` : look.title}
                   aria-expanded={centered ? inspecting : undefined}
                   onClick={() => {
-                    if (centered) {
-                      setInspecting(!inspecting);
-                      setSelectedPin(null);
-                    } else move(offset);
+                    if (!centered) move(offset);
+                    else if (zoomed) closeZoom();
+                    else setZoomed(true);
                   }}>
                   <Image src={`/images/lookbook/${look.slug}.webp`} alt="" fill unoptimized
                     draggable={false} className="pointer-events-none object-contain" />
                 </button>
               </div>
-              {centered && inspecting && look.pins.map((pin) => (
-                <button key={pin.name} type="button" data-pin="" className={styles.pin}
-                  aria-label={`Inspect ${pin.name}`}
-                  aria-expanded={selectedPin === pin}
-                  style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+              {inspecting && look.pins.map((piece) => (
+                <button key={piece.name} type="button" className={styles.pin} data-control=""
+                  style={{ left: `${piece.x}%`, top: `${piece.y}%` }}
+                  aria-label={`Inspect ${piece.name}`} aria-expanded={pin === piece}
                   onClick={(event) => {
-                    pinButton.current = event.currentTarget;
-                    setSelectedPin(selectedPin === pin ? null : pin);
+                    trigger.current = event.currentTarget;
+                    setPin(pin === piece ? null : piece);
                   }}>
-                  <Plus size={14} aria-hidden="true" />
+                  <Plus size={16} aria-hidden="true" />
                 </button>
               ))}
             </div>
           );
         })}
-        {selectedPin && (
-          <PiecePreview key={selectedPin.name} look={looks[index]} pin={selectedPin} onClose={closePiece} />
+        {zoomed && (
+          <button type="button" data-control="" aria-label="Close outfit" onClick={closeZoom}
+            className="absolute top-0 right-[var(--gutter)] z-20 grid size-11 place-items-center rounded-full border bg-paper hover:bg-butter">
+            <X size={18} />
+          </button>
         )}
+        {pin && <PiecePreview key={pin.name} look={looks[index]} pin={pin} onClose={closePiece} onAdded={closeZoom} />}
       </div>
 
       <div className={`container-x ${styles.controls}`}>

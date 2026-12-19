@@ -50,7 +50,7 @@ export default async function ShopSubcategoryPage({
 
   return (
     <main className="paper-grain flex-1">
-      <div className="container-x pt-6">
+      <div className="container-x pt-3 md:pt-6">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -61,8 +61,8 @@ export default async function ShopSubcategoryPage({
         />
       </div>
 
-      <PageHeading title={sub.label} eyebrow={category.title} description={category.description}>
-        <div className="flex flex-wrap gap-2" aria-label={`${category.title} subcategories`}>
+      <PageHeading title={sub.label} eyebrow={category.title}>
+        <div className="shop-rail flex flex-wrap gap-2" aria-label={`${category.title} subcategories`}>
           <Link
             href={category.href}
             className="inline-flex h-9 items-center rounded-full border border-hairline bg-paper px-4 text-xs font-medium transition-colors hover:border-foreground"
@@ -74,6 +74,7 @@ export default async function ShopSubcategoryPage({
             return (
               <Link
                 key={item.slug}
+                prefetch={false}
                 href={`${category.href}/${item.slug}`}
                 className={`inline-flex h-9 items-center rounded-full border px-4 text-xs font-medium transition-colors ${
                   active

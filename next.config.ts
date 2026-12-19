@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      { source: "/shop/men/polos", destination: "/shop/men", permanent: false },
+      { source: "/shop/men/trousers", destination: "/shop/men", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

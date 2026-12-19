@@ -9,7 +9,7 @@ type MaterialStripProps = {
 /** Thin real-fabric divider placed between homepage sections. Decorative only. */
 export function MaterialStrip({ material, className = "" }: MaterialStripProps) {
   return (
-    <div aria-hidden="true" className={`relative h-5 w-full overflow-hidden bg-sand md:h-7 ${className}`}>
+    <div aria-hidden="true" className={`relative h-2 w-full overflow-hidden bg-sand md:h-7 ${className}`}>
       <Image src={materials[material].image} alt="" fill sizes="100vw" className="object-cover" />
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import { FilterPanel } from "@/components/shop/filter-panel";
 import { SortSelect } from "@/components/shop/sort-select";
@@ -33,10 +33,10 @@ export function ShopCatalog({
   hideType = false,
   defaultSort = "featured",
 }: ShopCatalogProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [draft, setDraft] = useState<CatalogFilters | null>(null);
+  const catalog = useRef<HTMLDivElement>(null);
 
   const filters = useMemo(() => parseFiltersFromParams(searchParams, defaultSort), [searchParams, defaultSort]);
   const facets = useMemo(() => extractFacets(products), [products]);
@@ -45,17 +45,24 @@ export function ShopCatalog({
   const updateFilters = useCallback(
     (next: CatalogFilters) => {
       const nextParams = serializeFiltersToParams(next);
+      if (next.sort !== defaultSort) nextParams.set("sort", next.sort);
       const q = searchParams.get("q");
       if (q) nextParams.set("q", q);
       const qs = nextParams.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
     },
-    [pathname, router, searchParams],
+    [pathname, defaultSort, searchParams],
   );
 
+  const scrollToResults = () => {
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => catalog.current?.scrollIntoView({ block: "start", behavior: "instant" }));
+    }
+  };
+
   const resetFilters = useCallback(() => {
-    updateFilters(DEFAULT_FILTERS);
-  }, [updateFilters]);
+    updateFilters({ ...DEFAULT_FILTERS, sort: filters.sort });
+  }, [updateFilters, filters.sort]);
 
   const activeFilterCount =
     (filters.category ? 1 : 0) +
@@ -67,37 +74,39 @@ export function ShopCatalog({
     (filters.inStockOnly ? 1 : 0);
 
   return (
-    <div className="container-x py-10 md:py-12">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-hairline bg-paper px-4 text-sm font-medium transition-colors hover:border-foreground lg:hidden"
-          >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
-            Filters
-            {activeFilterCount > 0 && (
-              <span className="flex size-5 items-center justify-center rounded-full bg-butter text-xs font-semibold text-foreground tabular-nums">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
+    <div ref={catalog} className="container-x pb-10 md:py-12">
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-hairline max-md:sticky max-md:top-[60px] max-md:z-20 max-md:bg-background max-md:py-1 md:mb-8 md:gap-4 md:pb-4">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setDraft(filters)}
+          className="inline-flex h-11 items-center gap-2 rounded-full md:h-10 md:border md:border-hairline md:bg-paper md:px-4 text-sm font-medium transition-colors hover:border-foreground"
+        >
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="flex size-5 items-center justify-center rounded-full bg-butter text-xs font-semibold text-foreground tabular-nums">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
 
-          <p role="status" className="text-sm text-muted tabular-nums">
-            {filteredProducts.length} {filteredProducts.length === 1 ? "piece" : "pieces"}
-          </p>
-        </div>
+        <p role="status" className="text-xs text-muted tabular-nums md:order-first md:mr-auto md:text-sm">
+          {filteredProducts.length} {filteredProducts.length === 1 ? "piece" : "pieces"}
+        </p>
 
         <SortSelect
           value={filters.sort}
-          onChange={(sort) => updateFilters({ ...filters, sort })}
+          onChange={(sort) => {
+            updateFilters({ ...filters, sort });
+            scrollToResults();
+          }}
           showPopularity={facets.hasPopularity}
         />
       </div>
 
       {activeFilterCount > 0 && (
-        <div aria-label="Active filters" className="mb-6 flex flex-wrap items-center gap-2">
+        <div aria-label="Active filters" className="shop-rail mb-3 flex flex-wrap items-center gap-2 md:mb-6">
           {filters.category && (
             <button
               type="button"
@@ -180,24 +189,26 @@ export function ShopCatalog({
         </div>
       )}
 
-      <div className="flex items-start gap-10">
+      {draft && (
         <FilterPanel
           facets={facets}
-          filters={filters}
-          onChange={updateFilters}
-          onReset={resetFilters}
+          filters={draft}
+          onChange={setDraft}
+          onReset={() => setDraft({ ...DEFAULT_FILTERS, sort: draft.sort })}
           hideGender={hideGender}
           hideCategory={hideCategory}
           hideType={hideType}
-          mobileOpen={mobileOpen}
-          onCloseMobile={() => setMobileOpen(false)}
-          resultCount={filteredProducts.length}
+          onClose={() => setDraft(null)}
+          onApply={() => {
+            updateFilters(draft);
+            setDraft(null);
+            scrollToResults();
+          }}
+          resultCount={filterAndSortProducts(products, draft).length}
         />
+      )}
 
-        <div className="min-w-0 flex-1">
-          <ProductGrid products={filteredProducts} onResetFilters={activeFilterCount > 0 ? resetFilters : undefined} />
-        </div>
-      </div>
+      <ProductGrid products={filteredProducts} onResetFilters={activeFilterCount > 0 ? resetFilters : undefined} />
     </div>
   );
 }

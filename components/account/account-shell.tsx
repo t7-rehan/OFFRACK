@@ -34,9 +34,9 @@ export function AccountShell({ title, description, activeHref, children }: Accou
 
       <PageHeading title={title} eyebrow="Account" description={description} />
 
-      <div className="container-x py-10 md:py-14">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <aside aria-label="Account navigation" className="lg:col-span-3">
+      <div className="container-x py-5 md:py-14">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-10">
+          <aside aria-label="Account navigation" className="min-w-0 lg:col-span-3">
             <nav className="sticky top-24 rounded-3xl border border-hairline bg-cloud p-3 lg:top-28 lg:p-4">
               {user && (
                 <p className="hidden truncate px-3 pb-3 text-xs font-medium text-muted lg:block">
@@ -66,7 +66,7 @@ export function AccountShell({ title, description, activeHref, children }: Accou
               <button
                 type="button"
                 onClick={signOut}
-                className="mt-3 hidden w-full items-center gap-2 rounded-2xl border border-hairline bg-paper px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground lg:mt-4 lg:flex"
+                className="mt-3 flex w-full items-center gap-2 rounded-2xl border border-hairline bg-paper px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground lg:mt-4 lg:flex"
               >
                 <LogOut className="size-4" aria-hidden="true" />
                 Sign out

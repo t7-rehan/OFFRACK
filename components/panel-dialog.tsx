@@ -6,7 +6,7 @@ type PanelDialogProps = {
   open: boolean;
   onClose: () => void;
   label: string;
-  variant: "drawer" | "full";
+  variant: "drawer" | "full" | "sheet";
   className?: string;
   children: ReactNode;
 };
@@ -20,20 +20,17 @@ export function PanelDialog({ open, onClose, label, variant, className = "", chi
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      document.documentElement.classList.add("has-modal");
-    } else if (!open && dialog.open) {
+    if (!dialog || !open) return;
+    dialog.showModal();
+    document.documentElement.classList.add("has-modal");
+    return () => {
       dialog.close();
-    }
-    if (!open) document.documentElement.classList.remove("has-modal");
+      document.documentElement.classList.remove("has-modal");
+    };
   }, [open]);
 
-  useEffect(() => () => document.documentElement.classList.remove("has-modal"), []);
-
   const layout =
-    variant === "drawer"
+    variant === "sheet" ? "panel-sheet" : variant === "drawer"
       ? "panel-drawer ml-auto h-dvh w-full pb-[env(safe-area-inset-bottom)] sm:max-w-[28rem]"
       : "panel-full h-dvh w-full max-w-none pb-[env(safe-area-inset-bottom)] bg-cloud";
 
@@ -41,13 +38,13 @@ export function PanelDialog({ open, onClose, label, variant, className = "", chi
     <dialog
       ref={ref}
       aria-label={label}
-      onClose={onClose}
+      onCancel={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
       className={`panel ${layout} ${className}`}
     >
-      {children}
+      {open && children}
     </dialog>
   );
 }
