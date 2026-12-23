@@ -24,7 +24,6 @@ export function LookPieces({ lookTitle, items }: { lookTitle: string; items: Pro
   );
 
   function addLook() {
-    if (!ready) return;
     for (const { item, variant, size } of selections) {
       addItem({ productId: item.id, colour: variant.colour.name, size });
     }

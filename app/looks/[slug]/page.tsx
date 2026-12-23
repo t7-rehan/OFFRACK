@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { LookPieces } from "@/components/looks/look-pieces";
+import { LookPieces } from "@/components/looks/look-shop-all-button";
 import { lookBySlug, looks } from "@/data/looks";
 
 export function generateStaticParams() {
