@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getSupabaseEnv, isServiceRoleConfigured, isSupabaseConfigured } from "@/lib/supabase/config";
+import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function createClient() {
   if (!isSupabaseConfigured()) {
@@ -31,20 +30,5 @@ export async function createClient() {
         }
       },
     },
-  });
-}
-
-/**
- * Server-only admin client using SUPABASE_SERVICE_ROLE_KEY.
- * Never import this in client components.
- */
-export function createAdminClient() {
-  if (!isSupabaseConfigured() || !isServiceRoleConfigured()) {
-    return null;
-  }
-  const { url } = getSupabaseEnv();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!.trim();
-  return createSupabaseClient(url, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
   });
 }

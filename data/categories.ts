@@ -136,9 +136,6 @@ export const shopCategories: ShopCategory[] = [
 
 export const shopCategoryById = (id: string) => shopCategories.find((c) => c.id === id);
 
-export const subcategoryLabel = (segment: ShopSegment, slug: string) =>
-  shopCategoryById(segment)?.subcategories.find((s) => s.slug === slug)?.label ?? slug;
-
 /** Label for any subcategory slug, regardless of which segment it belongs to. */
 export const anySubcategoryLabel = (slug: string) => {
   for (const category of shopCategories) {

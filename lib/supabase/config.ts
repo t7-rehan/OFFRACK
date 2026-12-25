@@ -9,10 +9,6 @@ export function isSupabaseConfigured(): boolean {
   return Boolean(url && anonKey);
 }
 
-export function isServiceRoleConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
-}
-
 export function getMissingAuthRequirements(): string[] {
   const missing: string[] = [];
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()) {
