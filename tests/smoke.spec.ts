@@ -107,10 +107,12 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
   test("search, filters, sort, product variants, bag persistence, wishlist, and checkout prototype", async ({
     page,
   }) => {
-    // 1. Search overlay -> /search?q=cobalt
+    // 1. Open the search route and check the empty state before searching.
     await page.goto("/shop", { waitUntil: "domcontentloaded" });
     await waitForLoaderGone(page);
     await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL(/\/search$/);
+    await expect(page.getByRole("region", { name: "Featured pieces" }).locator("article")).toHaveCount(8);
     const searchInput = page.getByLabel("Search OFFRACK");
     await searchInput.fill("cobalt");
     await searchInput.press("Enter");
@@ -219,17 +221,52 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
     await expect(page.getByRole("button", { name: "Open bag, 3 items", includeHidden: true })).toHaveCount(1);
   });
 
+  test("product photo zooms, pans within bounds, resets and closes", async ({ page }) => {
+    await page.setViewportSize({ width: 894, height: 686 });
+    await page.goto("/product/cobalt-boxy-knit");
+    const open = page.getByRole("button", { name: "Zoom Cobalt Boxy Knit image" });
+    await open.click();
+    const viewer = page.getByRole("dialog", { name: /zoomed view/ });
+    const photo = viewer.locator("img");
+    await expect(photo).toHaveAttribute("data-ready", "true");
+    const fit = (await photo.boundingBox())!;
+    const plus = viewer.getByRole("button", { name: "Zoom in", exact: true });
+    const minus = viewer.getByRole("button", { name: "Zoom out" });
+    const reset = viewer.getByRole("button", { name: "Reset zoom" });
+    await expect(minus).toBeDisabled();
+    await plus.click();
+    await expect(reset).toHaveText("150%");
+    await expect.poll(async () => (await photo.boundingBox())!.height).toBeGreaterThan(fit.height * 1.45);
+    await minus.click();
+    await expect(reset).toHaveText("100%");
+    await viewer.getByRole("button", { name: "Magnify photo" }).click();
+    await expect(reset).toHaveText("200%");
+    const before = (await photo.boundingBox())!;
+    await page.mouse.move(447, 320);
+    await page.mouse.down();
+    await page.mouse.move(447, 430, { steps: 6 });
+    await page.mouse.up();
+    await expect(reset).toHaveText("200%");
+    expect((await photo.boundingBox())!.y).toBeGreaterThan(before.y + 90);
+    await reset.click();
+    await expect(reset).toHaveText("100%");
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
+
   test.describe("Phone shopping", () => {
     test.use({ isMobile: true, hasTouch: true, viewport: { width: 375, height: 812 } });
 
-    test("both new outfits in each collection use the selected photo in the piece preview", async ({ page }) => {
+    test("studio outfits use the selected photo and the removed hoodie stays out of the carousel", async ({ page }) => {
       await page.goto("/");
       const carousel = page.locator("#try-the-look");
       await carousel.scrollIntoViewIfNeeded();
       for (const collection of ["Men", "Women"]) {
         await carousel.getByRole("button", { name: collection, exact: true }).tap();
         const stage = carousel.getByRole("group", { name: "Outfit preview" });
-        for (const photo of [1, 2]) {
+        await expect(carousel.getByRole("button", { name: /Blue Sky/ })).toHaveCount(0);
+        for (const photo of collection === "Men" ? [1] : [1, 2]) {
           const src = `/images/editorial/cutout-${collection.toLowerCase()}-${photo}.webp`;
           await expect(stage.locator('[data-depth="0"] svg image')).toHaveAttribute("href", src);
           await stage.getByRole("button", { name: /^Explore / }).tap();
@@ -239,6 +276,35 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
           await carousel.getByRole("button", { name: "Next look" }).tap();
         }
       }
+    });
+
+    test("the mobile zoom button opens at 2x with a 4x limit", async ({ page }) => {
+      await page.goto("/product/cobalt-boxy-knit");
+      const trigger = page.getByRole("button", { name: "Zoom in", exact: true });
+      await trigger.tap();
+      const dialog = page.getByRole("dialog");
+      const reset = dialog.getByRole("button", { name: "Reset zoom" });
+      await expect(reset).toHaveText("200%");
+      const plus = dialog.getByRole("button", { name: "Zoom in", exact: true });
+      for (let i = 0; i < 4; i++) await plus.tap();
+      await expect(plus).toBeDisabled();
+      await expect(reset).toHaveText("400%");
+      await reset.tap();
+      await expect(reset).toHaveText("100%");
+      await dialog.getByRole("button", { name: "Close zoom" }).tap();
+      await expect(dialog).toHaveCount(0);
+      await trigger.tap();
+      await expect(reset).toHaveText("200%");
+    });
+
+    test("mobile photos fit the frame on product pages and search opens with suggestions", async ({ page }) => {
+      await page.goto("/product/longline-wool-coat");
+      await expect(page.getByRole("button", { name: /^Zoom .* image$/ }).locator("img")).toHaveCSS("object-fit", "contain");
+      await page.getByRole("button", { name: "Search", exact: true }).tap();
+      await expect(page).toHaveURL(/\/search$/);
+      await expect(page.locator("main article").first()).toBeInViewport();
+      await page.getByRole("button", { name: "Close search" }).tap();
+      await expect(page).toHaveURL(/\/product\/longline-wool-coat$/);
     });
 
     test("tapping a model zooms that outfit and its piece buttons", async ({ page }) => {
@@ -286,7 +352,7 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
   for (const width of [320, 375, 390, 430]) {
     test(`no horizontal overflow and centered navbar logo at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
-      for (const route of ["/", "/shop", "/new-in", "/shop/accessories", "/product/cobalt-boxy-knit", "/login", "/bag", "/faqs"]) {
+      for (const route of ["/", "/shop", "/new-in", "/shop/accessories", "/search", "/looks", "/product/cobalt-boxy-knit", "/login", "/bag", "/faqs"]) {
         await page.goto(route, { waitUntil: "domcontentloaded" });
         await waitForLoaderGone(page);
 

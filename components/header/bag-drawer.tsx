@@ -56,7 +56,7 @@ export function BagDrawer() {
                 return (
                   <li key={line.key} className="flex gap-3 py-4 md:gap-4 md:py-5">
                     <div className="relative h-24 w-[22%] shrink-0 md:w-24 overflow-hidden rounded-xl bg-sand">
-                      <Image src={primaryImage(product)} alt="" fill sizes="96px" className="object-cover" />
+                      <Image src={primaryImage(product)} alt="" fill sizes="96px" className="object-contain md:object-cover" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-3">

@@ -40,14 +40,14 @@ export default function NewInPage() {
             </div>
 
             <div className="absolute top-0 right-0 grid w-[min(43vw,174px)] grid-cols-3 gap-1 md:static md:col-span-6 md:w-auto md:grid-cols-12 md:gap-3">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-sand md:col-span-8 md:rounded-3xl">
+              <div className="relative aspect-[2/3] md:aspect-[4/5] overflow-hidden rounded-lg bg-sand md:col-span-8 md:rounded-3xl">
                 <Image
                   src="/images/editorial/track-jacket.webp"
                   alt="A red track jacket with white stripes and a black beanie"
                   fill
                   preload
                   sizes="(min-width: 768px) 32vw, 14vw"
-                  className="object-cover"
+                  className="object-contain md:object-cover"
                 />
               </div>
               <div className="contents md:col-span-4 md:flex md:flex-col md:gap-3">
@@ -57,7 +57,7 @@ export default function NewInPage() {
                     alt="Embroidered racing cap with contrast stitching"
                     fill
                     sizes="(min-width: 768px) 16vw, 14vw"
-                    className="object-cover"
+                    className="object-contain md:object-cover"
                   />
                 </div>
                 <div className="relative flex-1 overflow-hidden rounded-lg bg-sand md:rounded-2xl">
@@ -66,7 +66,7 @@ export default function NewInPage() {
                     alt="Dark wraparound shades with a white hoodie"
                     fill
                     sizes="(min-width: 768px) 16vw, 14vw"
-                    className="object-cover"
+                    className="object-contain md:object-cover"
                   />
                 </div>
               </div>
@@ -88,13 +88,13 @@ export default function NewInPage() {
       <section aria-labelledby="featured-drop-heading" className="border-t border-hairline bg-cloud py-14 md:py-20">
         <div className="container-x grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="relative aspect-[16/11] overflow-hidden rounded-3xl bg-sand">
+            <div className="relative aspect-[2/3] md:aspect-[16/11] overflow-hidden rounded-3xl bg-sand">
               <Image
                 src={campaign.image}
                 alt={campaign.imageAlt}
                 fill
                 sizes="(min-width: 1024px) 45vw, 100vw"
-                className="object-cover object-top"
+                className="object-contain md:object-cover object-top"
               />
             </div>
           </div>

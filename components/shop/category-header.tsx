@@ -32,7 +32,7 @@ function CollectionStrip({ segment }: { segment: keyof typeof features }) {
             alt={photo.alt}
             fill
             sizes="(min-width: 1440px) 438px, (min-width: 768px) 32vw, 15vw"
-            className={"contain" in photo && photo.contain ? "bg-white object-contain" : "object-cover object-[50%_25%]"}
+            className={"contain" in photo && photo.contain ? "bg-white object-contain" : "object-contain md:object-cover object-[50%_25%]"}
           />
         </div>
       ))}
@@ -86,9 +86,9 @@ export function CategoryHeader({ category, productCount }: CategoryHeaderProps) 
             {category.id === "men" || category.id === "unisex" ? (
               <div className="w-[44vw] md:w-full"><CollectionStrip segment={category.id} /></div>
             ) : (
-              <div className="relative aspect-[4/5] w-14 overflow-hidden rounded-xl bg-sand md:col-span-5 md:row-span-2 md:max-h-[460px] md:w-full md:rounded-3xl">
+              <div className="relative aspect-[2/3] md:aspect-[4/5] w-14 overflow-hidden rounded-xl bg-sand md:col-span-5 md:row-span-2 md:max-h-[460px] md:w-full md:rounded-3xl">
                 <Image src={category.image} alt={category.imageAlt} fill loading="eager"
-                  sizes="(min-width: 768px) 38vw, 56px" className="object-cover"
+                  sizes="(min-width: 768px) 38vw, 56px" className="object-contain md:object-cover"
                   style={{ objectPosition: category.objectPosition }} />
               </div>
             )}

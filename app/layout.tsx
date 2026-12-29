@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { StoreProvider } from "@/components/store-provider";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { PageLoader } from "@/components/page-loader";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/footer/site-footer";
 import "./globals.css";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-dvh flex-col">
         <AuthProvider>
           <StoreProvider>
+            <PageLoader />
             <Navbar />
             {children}
             <SiteFooter />

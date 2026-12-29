@@ -45,30 +45,6 @@ export const cutoutLooks: Record<"Men" | "Women", CutoutLook[]> = {
       ],
     },
     {
-      slug: "cutout-men-2", title: "Blue Sky", width: 386, height: 517,
-      description: "A white hoodie with sky blue jeans and two-tone sneakers.",
-      studio: {
-        left: 5, top: 68, photoHeight: 600,
-        contacts: [[147, 583, 25], [212, 551, 23]],
-        outline: `M187 104Q185 70 212 69Q238 68 240 101L244 108L241 122L243 134Q257 142 257 152
-          Q296 177 293 201L303 235L322 253L348 266L364 258L373 249L375 252L369 265L376 275
-          L390 280L389 283L376 282L378 289L370 294L359 295L355 291L349 291L345 286L324 288
-          L292 277L266 253L258 286L254 303L260 323L263 353L257 373L258 408L249 441L233 492
-          L223 498L217 513L226 534Q227 556 201 549L195 542L190 514L186 515L189 488L195 486
-          L191 477L200 468L207 429L199 411L192 361L184 396L178 462L178 485L171 490L177 494
-          L178 500L174 504L180 549L166 558Q153 591 131 580Q127 572 141 545L143 517L133 507
-          L137 499Q124 490 129 445L123 442L127 365L125 349L129 328L126 325L138 308L141 286
-          L134 277L135 252L143 214L110 241L75 252L73 256L51 258L44 264L39 266L43 273L36 273
-          L29 269L24 271L20 265L24 251L7 256L8 252L33 237L27 224L32 224L49 232L52 227L65 228
-          L86 213L100 208L127 164Q143 143 167 139L186 113Z`,
-      },
-      pins: [
-        { name: "White pullover hoodie", x: 51, y: 29, similarProductId: "heavy-hoodie" },
-        { name: "Sky blue jeans", x: 57, y: 64, similarProductId: "washed-straight-jean" },
-        { name: "Blue and white sneakers", x: 37, y: 96, similarProductId: "court-sneaker" },
-      ],
-    },
-    {
       slug: "double-denim", title: "Double Denim", width: 341, height: 916,
       description: "A blue denim jacket and matching wide jeans with a shirt and tie.",
       pins: [

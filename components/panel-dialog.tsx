@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 type PanelDialogProps = {
   open: boolean;
@@ -18,7 +18,8 @@ type PanelDialogProps = {
 export function PanelDialog({ open, onClose, label, variant, className = "", children }: PanelDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  // Close before React removes the dialog so the browser can restore focus.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog || !open) return;
     dialog.showModal();

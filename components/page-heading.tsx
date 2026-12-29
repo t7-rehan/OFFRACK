@@ -35,13 +35,13 @@ export function PageHeading({
 
           {image && (
             <div className="hidden md:block lg:col-span-5">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-sand">
+              <div className="relative aspect-[2/3] md:aspect-[16/10] overflow-hidden rounded-3xl bg-sand">
                 <Image
                   src={image}
                   alt={imageAlt}
                   fill
                   sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="object-cover"
+                  className="object-contain md:object-cover"
                   style={{ objectPosition }}
                 />
               </div>

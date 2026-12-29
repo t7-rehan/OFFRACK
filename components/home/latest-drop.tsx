@@ -11,18 +11,18 @@ type FilterId = (typeof filters)[number];
 
 // Keep the campaign order and the styling of each photo across the filters.
 const drop = [
-  { id: "charcoal-overcoat", collection: "Women" },
+  { id: "charcoal-overcoat", collection: "Women", photo: "charcoal-coat" },
   { id: "denim-set", collection: "Men" },
-  { id: "wrap-shades", collection: "Men" },
-  { id: "straight-trouser", collection: "Men" },
+  { id: "wrap-shades", collection: "Women", photo: "tinted-shades" },
+  { id: "heavy-jersey-tee", collection: "Men" },
   { id: "stone-cargo", collection: "Women" },
-  { id: "washed-straight-jean", collection: "Men" },
+  { id: "washed-straight-jean", collection: "Men", photo: "washed-jeans" },
   { id: "track-jacket", collection: "Women" },
   { id: "sculpt-dress", collection: "Women" },
   { id: "loopback-sweatshirt", collection: "Men" },
-].flatMap(({ id, collection }) => {
+].flatMap(({ id, collection, photo }) => {
   const product = productById(id);
-  return product ? [{ product, collection }] : [];
+  return product ? [{ product, collection, photo }] : [];
 });
 
 export function LatestDrop() {
@@ -78,9 +78,13 @@ export function LatestDrop() {
         </p>
 
         <ul className="mt-4 grid grid-cols-2 gap-x-2 gap-y-6 md:mt-8 md:grid-cols-3 md:gap-y-10 md:gap-x-5">
-          {visible.map(({ product }) => (
+          {visible.map(({ product, photo }) => (
             <li key={product.id} className="last:odd:max-md:col-span-2">
-              <ProductCard product={product} sizes={`(min-width: 1440px) 435px, (min-width: 768px) 31vw, ${visible.length % 2 && product === visible.at(-1)?.product ? "100vw" : "46vw"}`} />
+              <ProductCard
+                product={product}
+                photo={photo && `/images/latest-drop/${photo}.jpg`}
+                sizes={`(min-width: 1440px) 435px, (min-width: 768px) 31vw, ${visible.length % 2 && product === visible.at(-1)?.product ? "100vw" : "46vw"}`}
+              />
             </li>
           ))}
         </ul>

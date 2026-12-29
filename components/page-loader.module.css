@@ -1,0 +1,22 @@
+.screen { animation: dismiss 900ms ease-out forwards; }
+.track { width: calc(100% - 6rem); animation: walk 660ms linear forwards; }
+.progress { transform-origin: left; animation: fill 660ms linear forwards; }
+.wordmark { animation: reveal 260ms 370ms ease-out both; }
+
+@keyframes walk {
+  to { transform: translateX(100%); }
+}
+@keyframes fill {
+  from { transform: scaleX(0); }
+}
+@keyframes reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes dismiss {
+  0%, 78% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen { display: none; }
+}

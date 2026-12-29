@@ -44,7 +44,7 @@ export default function BagPage() {
                       href={`/product/${product.slug}`}
                       className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-2xl bg-sand sm:w-28"
                     >
-                      <Image src={primaryImage(product)} alt={product.name} fill sizes="112px" className="object-cover" />
+                      <Image src={primaryImage(product)} alt={product.name} fill sizes="112px" className="object-contain md:object-cover" />
                     </Link>
 
                     <div className="flex min-w-0 flex-1 flex-col justify-between">

@@ -36,10 +36,10 @@ export function Lookbook({ looks }: { looks: Portrait[] }) {
         {visible.map((look, index) => (
           <li key={look.slug} className={index === 0 && visible.length % 2 ? "max-md:col-span-2" : ""}>
             <Link href={`/looks/${look.slug}`} prefetch={false} className="group block" aria-label={look.title}>
-              <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-cloud md:rounded-3xl">
+              <div className="relative aspect-[2/3] md:aspect-[3/4] overflow-hidden rounded-2xl bg-cloud md:rounded-3xl">
                 <Image src={look.image} alt={look.imageAlt} style={{ objectPosition: look.objectPosition }} fill loading={index < 3 ? "eager" : "lazy"}
                   sizes={`(min-width: 1440px) 435px, (min-width: 768px) 31vw, ${index === 0 && visible.length % 2 ? "100vw" : "48vw"}`}
-                  className="object-cover object-[50%_30%] motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-[1.035]" />
+                  className="object-contain md:object-cover md:object-[50%_30%] motion-safe:transition-transform motion-safe:duration-500 md:group-hover:scale-[1.035]" />
                 <span className="absolute top-3 left-3 rounded-full bg-butter px-2.5 py-1 font-display text-xs font-bold tabular-nums md:top-5 md:left-5">
                   {look.number}
                 </span>

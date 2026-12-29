@@ -1,0 +1,83 @@
+.viewer {
+  position: relative;
+  height: 100%;
+  user-select: none;
+  background: rgb(17 17 17 / 89%);
+  backdrop-filter: blur(8px);
+  overscroll-behavior: contain;
+}
+
+.stage {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  container-type: size;
+  overflow: hidden;
+  touch-action: none;
+  cursor: zoom-out;
+}
+
+.photo {
+  position: relative;
+  touch-action: none;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.photo img:not([data-ready]) { opacity: 0; }
+
+.close, .previous, .next, .controls {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--foreground);
+  box-shadow: 0 3px 18px rgb(0 0 0 / 14%);
+}
+
+.close, .previous, .next, .controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.close {
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+}
+.previous, .next { top: calc(50% - 50px); }
+.previous { left: 16px; }
+.next { right: 16px; }
+
+.controls {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.controls button:nth-child(2) { width: 64px; border-radius: 999px; }
+.controls button:last-child { background: var(--butter); }
+.controls button:disabled { opacity: .38; cursor: default; }
+.viewer button:focus-visible { outline-color: var(--cobalt); }
+
+@media (hover: hover) {
+  .viewer button:not(.photo):enabled:hover { background: var(--foreground); color: white; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo:not([data-dragging]) { transition: transform 260ms cubic-bezier(.2,.72,.22,1); }
+  .photo img { transition: opacity 160ms ease-out, scale 300ms ease-out; }
+  .photo img:not([data-ready]) { scale: .92; }
+  .photo img[data-magnified]:not([data-ready]) { scale: .5; }
+}

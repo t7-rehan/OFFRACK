@@ -6,13 +6,13 @@ export function PointOfView() {
   return (
     <section id="point-of-view" aria-labelledby="pov-heading" className="bg-cloud">
       <div className="mx-auto grid max-w-[1600px] md:grid-cols-[45%_1fr]">
-        <div className="relative aspect-[5/3] bg-sand md:aspect-auto md:min-h-[min(50vw,760px)]">
+        <div className="relative aspect-[2/3] bg-sand md:aspect-auto md:min-h-[min(50vw,760px)]">
           <Image
-            src="/images/editorial/women-category-pov.webp"
-            alt="A black and white portrait of a model in an oversized blazer and sunglasses by the waterfront"
+            src="/images/women-category.jpg"
+            alt="A model in a grey checked suit and black boots photographed from below against city towers"
             fill
             sizes="(min-width: 1600px) 720px, (min-width: 768px) 45vw, 100vw"
-            className="object-cover object-[50%_22%]"
+            className="object-contain md:object-cover md:object-[50%_22%]"
           />
         </div>
         <div className="flex flex-col items-start justify-center px-4 py-7 text-left md:px-[5vw] md:py-14 xl:px-20">

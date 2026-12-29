@@ -22,10 +22,11 @@ import {
 
 export const ProductCard = memo(function ProductCard({
   product,
+  photo,
   sizes: imageSizes = "(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw",
-}: { product: Product; sizes?: string }) {
+}: { product: Product; photo?: string; sizes?: string }) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  const primary = primaryImage(product);
+  const primary = photo ?? primaryImage(product);
   const secondary = secondaryImage(product);
   const onSale = isOnSale(product);
   const inStock = hasStock(product);
@@ -44,8 +45,9 @@ export const ProductCard = memo(function ProductCard({
             alt={product.name}
             fill
             sizes={imageSizes}
-            style={{ objectPosition: primary.startsWith("/images/latest-drop/") || primary.startsWith("/images/editorial/") ? "50% 23%" : undefined }}
-            className={`object-cover transition-all duration-500 ease-out group-hover:scale-[1.04] ${
+            className={`object-contain transition-[opacity,transform] duration-500 ease-out md:object-cover md:group-hover:scale-[1.04] ${
+              primary.startsWith("/images/latest-drop/") || primary.startsWith("/images/editorial/") ? "md:object-[50%_23%]" : ""
+            } ${
               secondary ? "group-hover:opacity-0" : ""
             }`}
           />
@@ -55,7 +57,7 @@ export const ProductCard = memo(function ProductCard({
               alt=""
               fill
               sizes={imageSizes}
-              className="object-cover opacity-0 transition-all duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-100"
+              className="object-contain md:object-cover opacity-0 transition-all duration-500 ease-out md:group-hover:scale-[1.04] group-hover:opacity-100"
             />
           )}
         </Link>
@@ -140,7 +142,7 @@ function QuickAdd({ product, onClose }: { product: Product; onClose: () => void 
       <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="mb-5 flex items-center gap-3 border-b pb-4">
           <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl">
-            <Image src={variant.images[0]} alt="" fill sizes="64px" className="object-cover" />
+            <Image src={variant.images[0]} alt="" fill sizes="64px" className="object-contain" />
           </div>
           <div className="flex-1">
             <h3 className="font-display text-lg leading-tight font-semibold">{product.name}</h3>

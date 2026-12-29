@@ -49,14 +49,14 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
             <p className="text-body-l mt-4 max-w-lg text-pretty text-muted">{campaign.copy}</p>
           </div>
           <div className="lg:col-span-6">
-            <div className="relative aspect-[16/11] overflow-hidden rounded-3xl bg-sand">
+            <div className="relative aspect-[2/3] md:aspect-[16/11] overflow-hidden rounded-3xl bg-sand">
               <Image
                 src={campaign.image}
                 alt={campaign.imageAlt}
                 fill
                 priority
                 sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-cover object-top"
+                className="object-contain md:object-cover object-top"
               />
             </div>
           </div>

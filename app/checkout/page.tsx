@@ -404,7 +404,7 @@ export default function CheckoutPage() {
                     return (
                       <li key={line.key} className="flex items-center gap-3 py-3.5">
                         <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-sand">
-                          <Image src={primaryImage(product)} alt={product.name} fill sizes="64px" className="object-cover" />
+                          <Image src={primaryImage(product)} alt={product.name} fill sizes="64px" className="object-contain md:object-cover" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{product.name}</p>

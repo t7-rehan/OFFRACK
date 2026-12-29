@@ -38,10 +38,10 @@ export default async function LookDetailPage({ params }: { params: Promise<{ slu
           </Link>
         </nav>
         <div className="grid items-start gap-7 md:grid-cols-2 md:gap-10 xl:gap-20">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-cloud md:sticky md:top-28">
+          <div className="relative aspect-[2/3] md:aspect-[3/4] overflow-hidden rounded-3xl bg-cloud md:sticky md:top-28">
             <Image src={look.image} alt={look.imageAlt} style={{ objectPosition: look.objectPosition }} fill loading="eager"
               sizes="(min-width: 1440px) 632px, (min-width: 768px) 46vw, 100vw"
-              className="object-cover object-[50%_30%]" />
+              className="object-contain md:object-cover md:object-[50%_30%]" />
           </div>
           <section className="my-auto min-w-0 md:py-4">
             <p className="font-display text-sm font-bold tracking-widest text-cobalt uppercase">Look {look.number}</p>

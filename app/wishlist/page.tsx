@@ -49,7 +49,7 @@ function WishlistItemCard({ product }: { product: Product }) {
             alt={product.name}
             fill
             sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw"
-            className="object-cover"
+            className="object-contain md:object-cover"
           />
         </Link>
         <button

@@ -16,8 +16,8 @@ export function Hero() {
           <Link key={href} className="flex h-11 items-center" href={href}>{title}</Link>
         ))}
       </nav>
-      <div className="relative mx-auto flex min-h-[clamp(410px,min(127vw,66svh),620px)] max-w-[1600px] items-end bg-foreground md:block md:min-h-[calc(100svh-5.5rem)] md:bg-background">
-        <div className="relative z-10 w-full bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 pt-24 pb-6 text-white md:flex md:min-h-[inherit] md:w-[38%] md:flex-col md:justify-end md:bg-none md:px-8 md:pt-0 md:pb-20 md:text-foreground lg:pl-12">
+      <div className="relative mx-auto flex max-w-[1600px] flex-col-reverse bg-paper md:block md:min-h-[calc(100svh-5.5rem)] md:bg-background">
+        <div className="relative z-10 w-full px-5 pt-5 pb-7 text-foreground md:flex md:min-h-[inherit] md:w-[38%] md:flex-col md:justify-end md:bg-none md:px-8 md:pt-0 md:pb-20 md:text-foreground lg:pl-12">
           <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase md:hidden">
             <span className="h-px w-7 bg-butter" /> The Spring Drop
           </p>
@@ -54,7 +54,7 @@ export function Hero() {
         </div>
 
         <div
-          className="reveal-wipe absolute inset-y-0 right-0 w-full overflow-hidden bg-cloud md:w-[62%]"
+          className="reveal-wipe relative aspect-[3/2] w-full overflow-hidden bg-cloud md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[62%]"
           style={{ "--d": "0ms" } as React.CSSProperties}
         >
           <picture>
@@ -65,8 +65,8 @@ export function Hero() {
               fill
               fetchPriority="high"
               loading="eager"
-              sizes="max(145vw, 118svh)"
-              className="object-cover object-center max-md:origin-bottom max-md:scale-[1.38]"
+              sizes="100vw"
+              className="object-contain md:object-cover"
             />
           </picture>
           <p className="text-editorial absolute right-12 bottom-8 hidden rounded-full bg-paper px-5 py-2 text-2xl text-foreground md:block">

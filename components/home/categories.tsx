@@ -8,19 +8,19 @@ import { MaterialSwatch } from "@/components/ui/material";
 const tiles = [
   {
     id: "women",
-    layout: "col-span-1 aspect-[4/5] md:col-span-4 md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto",
+    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto",
   },
   {
     id: "unisex",
-    layout: "col-span-1 aspect-[4/5] md:col-span-4 md:col-start-5 md:row-start-1 md:aspect-auto",
+    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-5 md:row-start-1 md:aspect-auto",
   },
   {
     id: "men",
-    layout: "col-span-1 aspect-[4/5] md:col-span-4 md:col-start-9 md:row-span-2 md:row-start-1 md:aspect-auto",
+    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-9 md:row-span-2 md:row-start-1 md:aspect-auto",
   },
   {
     id: "accessories",
-    layout: "col-span-1 aspect-[4/5] md:col-span-4 md:col-start-5 md:row-start-2 md:aspect-auto",
+    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-5 md:row-start-2 md:aspect-auto",
   },
 ];
 
@@ -57,7 +57,7 @@ export function Categories() {
                     fill
                     sizes={sizes}
                     style={{ objectPosition: category.objectPosition }}
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    className="object-contain md:object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-1 rounded-2xl bg-paper p-3 text-foreground max-md:inset-x-0 max-md:bottom-0 max-md:rounded-none max-md:bg-transparent max-md:bg-gradient-to-t max-md:from-black/80 max-md:pt-10 max-md:text-white @min-[340px]:inset-x-4 @min-[340px]:bottom-4 @min-[340px]:gap-3 @min-[340px]:rounded-3xl @min-[340px]:p-4">
                     <MaterialSwatch material={category.material} className="size-11 @max-[340px]:hidden @min-[400px]:size-14" />

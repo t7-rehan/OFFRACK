@@ -66,7 +66,7 @@ export function MobileMenu() {
                   className="text-display-m flex min-h-13 items-center justify-between"
                 >
                   <span className="flex items-center gap-4 py-2">
-                    <Image src={category.image} alt="" width={48} height={56} className="h-14 w-12 rounded-lg object-cover object-top" />
+                    <Image src={category.image} alt="" width={48} height={56} className="h-14 w-12 rounded-lg object-contain md:object-cover object-top" />
                     {category.title}
                   </span>
                 </Link>

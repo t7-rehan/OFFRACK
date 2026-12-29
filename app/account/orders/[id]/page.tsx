@@ -175,7 +175,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               {order.order_items.map((item) => (
                 <li key={item.id} className="flex items-center gap-4 py-4">
                   <div className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-xl bg-sand">
-                    <Image src={item.image} alt={item.name} fill sizes="56px" className="object-cover" />
+                    <Image src={item.image} alt={item.name} fill sizes="56px" className="object-contain md:object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{item.name}</p>

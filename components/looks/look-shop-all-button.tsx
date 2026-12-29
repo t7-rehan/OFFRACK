@@ -43,7 +43,7 @@ export function LookPieces({ lookTitle, items, stylingOnly }: { lookTitle: strin
           <div className="flex items-center gap-3 border-t border-hairline py-3 sm:gap-4">
             <Link href={`/product/${item.slug}`} tabIndex={-1} aria-hidden="true"
               className="relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-xl bg-cloud lg:w-20">
-              <Image src={primaryImage(item)} fill sizes="80px" alt="" className="object-cover object-top" />
+              <Image src={primaryImage(item)} fill sizes="80px" alt="" className="object-contain md:object-cover object-top" />
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap justify-between gap-x-2 text-sm">

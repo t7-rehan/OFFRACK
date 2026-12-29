@@ -376,11 +376,59 @@ dialog.panel-sheet {
   }
 }
 
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes mascot-leg-a {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-22deg); }
+}
+@keyframes mascot-leg-b {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(22deg); }
+}
+@keyframes mascot-tail {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes mascot-head {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(1.5px) rotate(3deg); }
+}
 @keyframes mascot-enter {
   from { transform: translateX(-60vw); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
 }
 
+.mascot-walk .mascot-bob {
+  animation: mascot-bob calc(var(--stride, 0.7s) / 2) ease-in-out infinite;
+}
+.mascot-leg-a,
+.mascot-leg-b {
+  transform-box: fill-box;
+  transform-origin: 50% 8%;
+}
+.mascot-walk .mascot-leg-a {
+  animation: mascot-leg-a var(--stride, 0.7s) ease-in-out infinite;
+}
+.mascot-walk .mascot-leg-b {
+  animation: mascot-leg-b var(--stride, 0.7s) ease-in-out infinite;
+}
+.mascot-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+.mascot-walk .mascot-tail {
+  animation: mascot-tail var(--stride, 0.7s) ease-in-out infinite;
+}
+.mascot-head {
+  transform-box: fill-box;
+  transform-origin: 30% 90%;
+}
+.mascot-walk .mascot-head {
+  animation: mascot-head var(--stride, 0.7s) ease-in-out infinite;
+}
 .mascot-enter {
   animation: mascot-enter 2.2s linear forwards;
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
+import { SearchLanding } from "@/components/header/search-overlay";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageHeading } from "@/components/page-heading";
 import { ShopCatalog } from "@/components/shop/shop-catalog";
@@ -12,8 +13,10 @@ import { searchProducts } from "@/lib/search";
 
 export function SearchResultsView() {
   const searchParams = useSearchParams();
-  const q = searchParams.get("q") ?? "";
+  const q = searchParams.get("q")?.trim() ?? "";
   const results = useMemo(() => searchProducts(q), [q]);
+
+  if (!q) return <SearchLanding />;
 
   return (
     <>
@@ -22,13 +25,9 @@ export function SearchResultsView() {
       </div>
 
       <PageHeading
-        title={q ? `Results for “${q}”` : "Search"}
+        title={`Results for “${q}”`}
         eyebrow="Catalogue Search"
-        description={
-          q
-            ? `${results.length} ${results.length === 1 ? "piece" : "pieces"} matching your search across names, categories, colours and tags.`
-            : "Search across all OFFRACK garments, accessories, colours and silhouettes."
-        }
+        description={`${results.length} ${results.length === 1 ? "piece" : "pieces"} matching your search across names, categories, colours and tags.`}
       />
 
       {results.length > 0 ? (
@@ -37,7 +36,7 @@ export function SearchResultsView() {
         <div className="container-x py-12">
           <div className="rounded-3xl border border-hairline bg-paper p-8 md:p-12">
             <h2 className="text-display-s">
-              {q ? `No pieces found for “${q}”.` : "Start with a keyword."}
+              No pieces found for “{q}”.
             </h2>
             <p className="mt-2 max-w-md text-sm text-muted">
               Try searching for a silhouette, colour, or material—or jump straight into a category below.

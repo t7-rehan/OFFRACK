@@ -50,14 +50,14 @@ export default function AboutPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-sand">
+            <div className="relative aspect-[2/3] md:aspect-[4/5] overflow-hidden rounded-3xl bg-sand">
               <Image
                 src="/images/editorial/about-hero-overcoat.webp"
                 alt="A long black overcoat worn with white trainers outside a concrete building"
                 fill
                 priority
                 sizes="(min-width: 1024px) 40vw, 100vw"
-                className="object-cover"
+                className="object-contain md:object-cover"
               />
             </div>
           </div>
@@ -105,22 +105,22 @@ export default function AboutPage() {
       <section className="section-y border-t border-hairline bg-sand">
         <div className="container-x grid items-center gap-8 lg:grid-cols-12">
           <div className="grid grid-cols-2 gap-4 lg:col-span-6">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-paper">
+            <div className="relative aspect-[2/3] md:aspect-[4/5] overflow-hidden rounded-3xl bg-paper">
               <Image
                 src="/images/editorial/about-closing-bomber.webp"
                 alt="Black bomber jacket over a hoodie with black denim and a cap"
                 fill
                 sizes="(min-width: 1024px) 22vw, 45vw"
-                className="object-cover object-top"
+                className="object-contain md:object-cover object-top"
               />
             </div>
-            <div className="relative mt-8 aspect-[4/5] overflow-hidden rounded-3xl bg-paper">
+            <div className="relative mt-8 aspect-[2/3] md:aspect-[4/5] overflow-hidden rounded-3xl bg-paper">
               <Image
                 src="/images/editorial/about-closing-bomber-alt.webp"
                 alt="A black bomber jacket and faded grey jeans"
                 fill
                 sizes="(min-width: 1024px) 22vw, 45vw"
-                className="object-cover"
+                className="object-contain md:object-cover"
               />
             </div>
           </div>

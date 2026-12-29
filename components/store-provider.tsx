@@ -12,7 +12,7 @@ import {
 import { CartProvider } from "@/components/cart-context";
 import { WishlistProvider } from "@/components/wishlist-context";
 
-export type Panel = "search" | "bag" | "menu" | null;
+export type Panel = "bag" | "menu" | null;
 
 type UIContextValue = {
   panel: Panel;

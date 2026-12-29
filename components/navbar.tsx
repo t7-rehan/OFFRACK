@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
 import { useStore } from "@/components/store-provider";
@@ -10,7 +10,6 @@ import { useCart } from "@/components/cart-context";
 import { useWishlist } from "@/components/wishlist-context";
 import { useUser } from "@/components/auth/auth-provider";
 import { MegaMenu } from "@/components/header/mega-menu";
-import { SearchOverlay } from "@/components/header/search-overlay";
 import { BagDrawer } from "@/components/header/bag-drawer";
 import { MobileMenu } from "@/components/header/mobile-menu";
 
@@ -19,6 +18,7 @@ const navLinkBase =
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { panel, openPanel } = useStore();
   const { count } = useCart();
   const { count: wishlistCount } = useWishlist();
@@ -68,7 +68,7 @@ export function Navbar() {
 
               <button
                 type="button"
-                onClick={() => openPanel("search")}
+                onClick={() => router.push("/search")}
                 aria-label="Search"
                 className="flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand md:hidden"
               >
@@ -167,7 +167,7 @@ export function Navbar() {
 
               <button
                 type="button"
-                onClick={() => openPanel("search")}
+                onClick={() => router.push("/search")}
                 aria-label="Search"
                 className="hidden size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sand md:flex"
               >
@@ -227,7 +227,6 @@ export function Navbar() {
         </div>
       </header>
 
-      {panel === "search" && <SearchOverlay />}
       {panel === "bag" && <BagDrawer />}
       {panel === "menu" && <MobileMenu />}
     </>

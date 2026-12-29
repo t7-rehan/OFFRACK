@@ -16,13 +16,13 @@ export function Campaign() {
       <MaterialBackdrop material="nylon" />
 
       <div className="relative mx-auto grid max-w-[1600px] gap-3 p-3 md:gap-4 md:p-6 lg:grid-cols-2 lg:p-8">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-3xl sm:aspect-[5/4] lg:aspect-auto lg:min-h-[44rem]">
+        <div className="relative aspect-[2/3] md:aspect-[4/5] overflow-hidden rounded-3xl md:aspect-[5/4] lg:aspect-auto lg:min-h-[44rem]">
           <Image
             src={campaign.image}
             alt={campaign.imageAlt}
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover object-top"
+            className="object-contain md:object-cover object-top"
           />
         </div>
 
