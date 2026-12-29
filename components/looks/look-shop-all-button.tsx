@@ -8,7 +8,7 @@ import { useCart } from "@/components/cart-context";
 import { useStore } from "@/components/store-provider";
 import { effectivePrice, formatINR, primaryImage, type Product } from "@/data/products";
 
-export function LookPieces({ lookTitle, items }: { lookTitle: string; items: Product[] }) {
+export function LookPieces({ lookTitle, items, stylingOnly }: { lookTitle: string; items: Product[]; stylingOnly: boolean }) {
   const { addItem } = useCart();
   const { notify, openPanel } = useStore();
   const [choices, setChoices] = useState<Record<string, { colour: string; size: string }>>({});
@@ -35,9 +35,9 @@ export function LookPieces({ lookTitle, items }: { lookTitle: string; items: Pro
     <div className="mt-7">
       {selections.map(({ item, variant, colour, size }, index) => (
         <div key={item.id}>
-          {index < 2 && (
+          {(index === 0 || (index === 1 && !stylingOnly)) && (
             <h2 className="mt-5 mb-2 text-xs font-semibold tracking-wider uppercase">
-              {index === 0 ? "Featured piece" : "Style it with"}
+              {stylingOnly ? "Shop similar pieces" : index === 0 ? "Featured piece" : "Style it with"}
             </h2>
           )}
           <div className="flex items-center gap-3 border-t border-hairline py-3 sm:gap-4">

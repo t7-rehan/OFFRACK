@@ -39,15 +39,15 @@ export default async function LookDetailPage({ params }: { params: Promise<{ slu
         </nav>
         <div className="grid items-start gap-7 md:grid-cols-2 md:gap-10 xl:gap-20">
           <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-cloud md:sticky md:top-28">
-            <Image src={look.image} alt={look.imageAlt} fill loading="eager"
+            <Image src={look.image} alt={look.imageAlt} style={{ objectPosition: look.objectPosition }} fill loading="eager"
               sizes="(min-width: 1440px) 632px, (min-width: 768px) 46vw, 100vw"
-              className="object-cover object-top" />
+              className="object-cover object-[50%_30%]" />
           </div>
           <section className="my-auto min-w-0 md:py-4">
             <p className="font-display text-sm font-bold tracking-widest text-cobalt uppercase">Look {look.number}</p>
             <h1 className="text-display-l mt-2">{look.title}</h1>
             <p className="mt-4 max-w-lg text-pretty text-muted">{look.description}</p>
-            <LookPieces key={slug} lookTitle={look.title} items={look.items} />
+            <LookPieces key={slug} stylingOnly={Boolean(look.portrait)} lookTitle={look.title} items={look.items} />
           </section>
         </div>
       </div>

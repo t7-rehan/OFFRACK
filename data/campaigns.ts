@@ -16,6 +16,6 @@ export const campaignOfTheMonth: Campaign = {
   collectionNumber: "03",
   headline: "The Cobalt Hour",
   copy: "Eleven pieces built around one electric blue. Oversized puffers, clean white layers, all of it shot on a single afternoon.",
-  image: "/images/campaign.webp",
-  imageAlt: "A model with crossed arms in an oversized cobalt blue puffer jacket over a white tee",
+  image: "/images/editorial/campaign-cobalt-hour.webp",
+  imageAlt: "A model in sunglasses, gold chains and a cobalt puffer over a cream top",
 };

@@ -44,7 +44,7 @@ export const ProductCard = memo(function ProductCard({
             alt={product.name}
             fill
             sizes={imageSizes}
-            style={{ objectPosition: primary.startsWith("/images/latest-drop/") ? "50% 23%" : undefined }}
+            style={{ objectPosition: primary.startsWith("/images/latest-drop/") || primary.startsWith("/images/editorial/") ? "50% 23%" : undefined }}
             className={`object-cover transition-all duration-500 ease-out group-hover:scale-[1.04] ${
               secondary ? "group-hover:opacity-0" : ""
             }`}

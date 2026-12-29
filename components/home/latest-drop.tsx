@@ -12,13 +12,13 @@ type FilterId = (typeof filters)[number];
 // Keep the campaign order and the styling of each photo across the filters.
 const drop = [
   { id: "charcoal-overcoat", collection: "Women" },
-  { id: "heavy-jersey-tee", collection: "Men" },
-  { id: "wrap-shades", collection: "Women" },
+  { id: "denim-set", collection: "Men" },
+  { id: "wrap-shades", collection: "Men" },
   { id: "straight-trouser", collection: "Men" },
   { id: "stone-cargo", collection: "Women" },
   { id: "washed-straight-jean", collection: "Men" },
-  { id: "shell-jacket", collection: "Women" },
-  { id: "core-tee", collection: "Men" },
+  { id: "track-jacket", collection: "Women" },
+  { id: "sculpt-dress", collection: "Women" },
   { id: "loopback-sweatshirt", collection: "Men" },
 ].flatMap(({ id, collection }) => {
   const product = productById(id);

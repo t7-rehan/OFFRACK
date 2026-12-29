@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { looks } from "../data/looks";
 import { products } from "../data/products";
 
 async function waitForLoaderGone(page: Page) {
@@ -199,11 +200,11 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
     await page.goto("/looks");
     const main = page.getByRole("main");
     const portraits = main.locator('a[href^="/looks/"] img');
-    await expect(portraits).toHaveCount(9);
+    await expect(portraits).toHaveCount(looks.length);
     await main.getByRole("button", { name: "Women" }).click();
-    await expect(portraits).toHaveCount(4);
+    await expect(portraits).toHaveCount(looks.filter((look) => look.collection === "Women").length);
     await main.getByRole("button", { name: "Men", exact: true }).click();
-    await expect(portraits).toHaveCount(5);
+    await expect(portraits).toHaveCount(looks.filter((look) => look.collection === "Men").length);
     await main.getByRole("link", { name: "Number 27" }).click();
     await expect(main.getByRole("heading", { name: "Number 27" })).toBeVisible();
     await expect(main.getByRole("button", { name: /Choose options/ })).toBeDisabled();
@@ -220,6 +221,25 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
 
   test.describe("Phone shopping", () => {
     test.use({ isMobile: true, hasTouch: true, viewport: { width: 375, height: 812 } });
+
+    test("both new outfits in each collection use the selected photo in the piece preview", async ({ page }) => {
+      await page.goto("/");
+      const carousel = page.locator("#try-the-look");
+      await carousel.scrollIntoViewIfNeeded();
+      for (const collection of ["Men", "Women"]) {
+        await carousel.getByRole("button", { name: collection, exact: true }).tap();
+        const stage = carousel.getByRole("group", { name: "Outfit preview" });
+        for (const photo of [1, 2]) {
+          const src = `/images/editorial/cutout-${collection.toLowerCase()}-${photo}.webp`;
+          await expect(stage.locator('[data-depth="0"] svg image')).toHaveAttribute("href", src);
+          await stage.getByRole("button", { name: /^Explore / }).tap();
+          await stage.getByRole("button", { name: /^Inspect / }).first().tap();
+          await expect(stage.getByRole("dialog").locator("svg image")).toHaveAttribute("href", src);
+          await stage.getByRole("button", { name: "Close outfit" }).tap();
+          await carousel.getByRole("button", { name: "Next look" }).tap();
+        }
+      }
+    });
 
     test("tapping a model zooms that outfit and its piece buttons", async ({ page }) => {
       await page.goto("/");

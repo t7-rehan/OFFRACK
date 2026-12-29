@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type TransitionEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type TransitionEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play, Plus, ShoppingBag, X } from "lucide-react";
@@ -71,6 +71,28 @@ export function TryTheLook() {
   );
 }
 
+function OutfitPhoto({ look, alt = "" }: { look: CutoutLook; alt?: string }) {
+  const id = useId();
+  const { studio, slug, width, height } = look;
+  if (!studio) {
+    return <Image src={`/images/lookbook/${slug}.webp`} alt={alt} fill unoptimized
+      draggable={false} className="pointer-events-none object-contain" />;
+  }
+
+  // Use the same framing in the carousel and detail card, including on zoom.
+  return (
+    <svg viewBox={`${studio.left} ${studio.top} ${width} ${height}`}
+      className="pointer-events-none size-full" role={alt ? "img" : undefined}
+      aria-label={alt || undefined} aria-hidden={!alt}>
+      <defs>
+        <clipPath id={id}><path d={studio.outline} clipRule="evenodd" /></clipPath>
+      </defs>
+      <image href={`/images/editorial/${slug}.webp`} width="400" height={studio.photoHeight}
+        preserveAspectRatio="none" clipPath={`url(#${id})`} />
+    </svg>
+  );
+}
+
 function PiecePreview({ look, pin, onClose, onAdded }: {
   look: CutoutLook;
   pin: CutoutLook["pins"][number];
@@ -105,14 +127,14 @@ function PiecePreview({ look, pin, onClose, onAdded }: {
       </button>
       <div className="flex items-center gap-3">
         <div className="relative h-36 w-[40%] shrink-0 overflow-hidden rounded-xl bg-cloud">
-          <Image src={`/images/lookbook/${look.slug}.webp`} unoptimized
-            width={look.width} height={look.height} alt={fullLook ? look.description : pin.name}
-            className="absolute top-1/2 left-1/2 w-auto max-w-none"
+          <div className="absolute top-1/2 left-1/2"
             style={{
+              aspectRatio: `${look.width} / ${look.height}`,
               height: fullLook ? "96%" : "250%",
               transform: fullLook ? "translate(-50%, -50%)" : `translate(-${pin.x}%, -${focusY}%)`,
-            }}
-          />
+            }}>
+            <OutfitPhoto look={look} alt={fullLook ? look.description : pin.name} />
+          </div>
         </div>
         <div className="min-w-0">
           <p className="pr-5 text-xs text-muted">{look.title}</p>
@@ -224,10 +246,13 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
         {ring.map((look, slot) => {
           const offset = wrap(slot - position + looks.length, ring.length) - looks.length;
           const depth = Math.abs(offset);
-          const angle = (2 * Math.PI * offset) / ring.length;
+          if (depth > 3) return null;
+          const { studio } = look;
+          // Keep neighbours at the same distance as the collection grows.
+          const angle = Math.max(-2, Math.min(2, offset)) * Math.PI / 4;
           const centered = depth === 0;
           const inspecting = centered && zoomed;
-          const back = depth > ring.length / 4;
+          const back = depth > 2;
           const destination = 50 + 46 * Math.sin(angle);
           const filterId = `look-motion-${collection}-${slot}`;
           return (
@@ -239,11 +264,12 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
                 aspectRatio: `${look.width} / ${look.height}`,
                 transform: `translate3d(calc(-50% + ${destination - 50}vw), ${inspecting ? 4.5 : -4 * (1 - Math.cos(angle)) / 0.87}%, 0) scale(${inspecting ? 1.14 : 0.875 ** depth})`,
                 filter: `blur(${back ? 2.8 : depth * 0.95}px) brightness(${1 - Math.min(depth, 3) * 0.018})`,
-                opacity: zoomed && !centered ? (back ? 0 : 0.42) : back ? 0.25 : 1,
+                opacity: back ? 0 : zoomed && !centered ? 0.42 : 1,
+                pointerEvents: back ? "none" : undefined,
                 zIndex: 10 - depth,
                 "--travel": `${travelMs}ms`,
-                "--cutout": `url("/images/lookbook/${look.slug}.webp")`,
-                "--shadow": `url("/images/lookbook/shadows/${look.slug}.webp")`,
+                "--cutout": studio ? "none" : `url("/images/lookbook/${look.slug}.webp")`,
+                "--shadow": studio ? "none" : `url("/images/lookbook/shadows/${look.slug}.webp")`,
               } as CSSProperties}>
               <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
                 <defs>
@@ -255,7 +281,14 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
                   </filter>
                 </defs>
               </svg>
-              <div className={styles.exposure}>
+              <div className={styles.exposure} data-studio={!!studio || undefined}>
+                {studio?.contacts.map(([x, y, radius]) => (
+                  <span key={x} className={styles.contact} style={{
+                    left: `${(x - studio.left) / look.width * 100}%`,
+                    top: `${(y - studio.top) / look.height * 100}%`,
+                    width: `${radius * 340 / look.width}%`,
+                  }} />
+                ))}
                 <button type="button" className={styles.model} tabIndex={centered ? 0 : -1}
                   aria-label={inspecting ? "Zoom out" : centered ? `Explore ${look.title}. ${look.description}` : look.title}
                   aria-expanded={centered ? inspecting : undefined}
@@ -264,8 +297,7 @@ function LookCarousel({ collection, visible }: { collection: Collection; visible
                     else if (zoomed) closeZoom();
                     else setZoomed(true);
                   }}>
-                  <Image src={`/images/lookbook/${look.slug}.webp`} alt="" fill unoptimized
-                    draggable={false} className="pointer-events-none object-contain" />
+                  <OutfitPhoto look={look} />
                 </button>
               </div>
               {inspecting && look.pins.map((piece) => (

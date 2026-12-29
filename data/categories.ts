@@ -37,8 +37,8 @@ export const shopCategories: ShopCategory[] = [
     blurb: "Dresses, knits, coats",
     description:
       "Shapes that move first and explain later. Sculpted dresses, long coats and soft knits, cut for people who dress for the street, not the rack.",
-    image: "/images/women-category.jpg",
-    imageAlt: "A model wearing a grey checked suit and tall black boots against the skyline",
+    image: "/images/editorial/women-category-pov.webp",
+    imageAlt: "A black and white portrait of a model in an oversized blazer and sunglasses by the waterfront",
     objectPosition: "50% 20%",
     material: "knit",
     subcategories: [
@@ -63,8 +63,8 @@ export const shopCategories: ShopCategory[] = [
     blurb: "Overshirts, knits, outerwear",
     description:
       "Boxy overshirts, heavy knits and outerwear with some weight to it. Easy proportions, honest fabric, nothing that tries too hard.",
-    image: "/images/latest-drop/number-jersey.jpg",
-    imageAlt: "A model in a navy number 27 jersey and wide black trousers",
+    image: "/images/editorial/men-category.webp",
+    imageAlt: "A model in a stone jacket, black trousers and white trainers on the stairs",
     objectPosition: "50% 20%",
     material: "denim",
     subcategories: [
@@ -86,8 +86,8 @@ export const shopCategories: ShopCategory[] = [
     blurb: "Shared wardrobes, no sizing rules",
     description:
       "One rack, no sides. Heavyweight basics, shells and footwear designed to be shared, sized to be argued over.",
-    image: "/images/cat-unisex.jpg",
-    imageAlt: "Two models wearing matching washed black denim jackets, graphic wide-leg jeans and black beanies against a white studio backdrop",
+    image: "/images/editorial/unisex-category-duo.webp",
+    imageAlt: "Two models wearing black layers on a leather chair",
     objectPosition: "50% 20%",
     material: "cotton",
     subcategories: [

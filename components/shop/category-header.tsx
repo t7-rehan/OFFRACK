@@ -11,13 +11,13 @@ type CategoryHeaderProps = {
 
 const features = {
   men: [
-    { src: "/images/collection/football-jersey.jpg", alt: "Black and cream number 94 football jersey" },
-    { src: "/images/latest-drop/washed-jeans.jpg", alt: "Black half-zip sweatshirt styled with faded denim" },
-    { src: "/images/collection/varsity-bomber.jpg", alt: "Two-tone varsity bomber jacket" },
+    { src: "/images/editorial/denim-overshirt.webp", alt: "Washed denim with a shirt and tie" },
+    { src: "/images/editorial/washed-straight-jean.webp", alt: "Faded blue jeans and dark layers" },
+    { src: "/images/editorial/loopback-sweatshirt.webp", alt: "A pale sweatshirt worn with grey trousers by the lake" },
   ],
   unisex: [
     { src: "/images/collection/plaid-denim.jpg", alt: "Wide jeans with red tartan panels" },
-    { src: "/images/collection/graphic-joggers.jpg", alt: "Black joggers with red and white prints" },
+    { src: "/images/editorial/unisex-category-duo.webp", alt: "Two models in layered black outfits" },
     { src: "/images/collection/web-denim.jpg", alt: "Washed denim with a spiderweb print", contain: true },
   ],
 };

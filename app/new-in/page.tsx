@@ -42,8 +42,8 @@ export default function NewInPage() {
             <div className="absolute top-0 right-0 grid w-[min(43vw,174px)] grid-cols-3 gap-1 md:static md:col-span-6 md:w-auto md:grid-cols-12 md:gap-3">
               <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-sand md:col-span-8 md:rounded-3xl">
                 <Image
-                  src="/images/collection/graphic-track-jacket.jpg"
-                  alt="White zip-front track jacket with black sleeve stripes and a dragon print"
+                  src="/images/editorial/track-jacket.webp"
+                  alt="A red track jacket with white stripes and a black beanie"
                   fill
                   preload
                   sizes="(min-width: 768px) 32vw, 14vw"
@@ -62,8 +62,8 @@ export default function NewInPage() {
                 </div>
                 <div className="relative flex-1 overflow-hidden rounded-lg bg-sand md:rounded-2xl">
                   <Image
-                    src="/images/collection/blue-lens-shades.jpg"
-                    alt="Black rectangular sunglasses with blue lenses"
+                    src="/images/editorial/wrap-shades.webp"
+                    alt="Dark wraparound shades with a white hoodie"
                     fill
                     sizes="(min-width: 768px) 16vw, 14vw"
                     className="object-cover"

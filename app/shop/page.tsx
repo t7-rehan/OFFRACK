@@ -1,3 +1,4 @@
+import { campaignOfTheMonth } from "@/data/campaigns";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -22,8 +23,8 @@ export default function ShopPage() {
       <PageHeading
         title="Shop"
         eyebrow="Full Catalogue"
-        image="/images/campaign.webp"
-        imageAlt="OFFRACK Cobalt Hour campaign editorial"
+        image={campaignOfTheMonth.image}
+        imageAlt={campaignOfTheMonth.imageAlt}
         objectPosition="50% 25%"
       >
         <div className="shop-rail flex flex-wrap gap-2" aria-label="Shop categories">

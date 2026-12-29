@@ -8,8 +8,8 @@ export function PointOfView() {
       <div className="mx-auto grid max-w-[1600px] md:grid-cols-[45%_1fr]">
         <div className="relative aspect-[5/3] bg-sand md:aspect-auto md:min-h-[min(50vw,760px)]">
           <Image
-            src="/images/women-category.jpg"
-            alt="A model in a grey checked suit and black boots photographed from below against city towers"
+            src="/images/editorial/women-category-pov.webp"
+            alt="A black and white portrait of a model in an oversized blazer and sunglasses by the waterfront"
             fill
             sizes="(min-width: 1600px) 720px, (min-width: 768px) 45vw, 100vw"
             className="object-cover object-[50%_22%]"

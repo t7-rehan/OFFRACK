@@ -9,8 +9,8 @@ export const metadata = {
 export default function LooksPage() {
   return (
     <main className="paper-grain flex-1">
-      <Lookbook looks={looks.map(({ slug, title, collection, imageAlt, image, number }) => ({
-        slug, title, collection, imageAlt, image, number,
+      <Lookbook looks={looks.map(({ slug, title, collection, imageAlt, image, objectPosition, number }) => ({
+        slug, title, collection, imageAlt, image, objectPosition, number,
       }))} />
     </main>
   );

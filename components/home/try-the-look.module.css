@@ -91,7 +91,20 @@
   .pin { animation: showPin 160ms ease-out 120ms both; }
   @keyframes showPin { from { opacity: 0; } }
 }
-.model::after {
+.contact {
+  position: absolute;
+  height: 4%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, rgb(45 31 19 / 54%), transparent 70%);
+  pointer-events: none;
+}
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: -140% -180% -65% -100%;
+  background: radial-gradient(ellipse, rgb(54 39 27 / 22%), transparent 70%);
+}
+.exposure:not([data-studio]) .model::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -191,6 +204,8 @@
   .controls { flex-wrap: wrap; justify-content: space-between; gap: 0; }
   .markers { order: -1; flex-basis: 100%; }
   .markers button { flex: 1; }
+  .caption > span { margin-left: 4px; }
+  .markers button[aria-current] { min-width: 116px; }
   .markers button[aria-current] { flex: 4; }
 }
 @media (prefers-reduced-motion: reduce) {

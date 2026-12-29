@@ -52,8 +52,8 @@ export default function AboutPage() {
           <div className="lg:col-span-5">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-sand">
               <Image
-                src="/images/pov.webp"
-                alt="OFFRACK editorial portrait in a charcoal overcoat and wide trousers"
+                src="/images/editorial/about-hero-overcoat.webp"
+                alt="A long black overcoat worn with white trainers outside a concrete building"
                 fill
                 priority
                 sizes="(min-width: 1024px) 40vw, 100vw"
@@ -107,8 +107,8 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 gap-4 lg:col-span-6">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-paper">
               <Image
-                src="/images/campaign.webp"
-                alt="The Cobalt Hour campaign editorial"
+                src="/images/editorial/about-closing-bomber.webp"
+                alt="Black bomber jacket over a hoodie with black denim and a cap"
                 fill
                 sizes="(min-width: 1024px) 22vw, 45vw"
                 className="object-cover object-top"
@@ -116,8 +116,8 @@ export default function AboutPage() {
             </div>
             <div className="relative mt-8 aspect-[4/5] overflow-hidden rounded-3xl bg-paper">
               <Image
-                src="/images/hero.webp"
-                alt="Technical bomber editorial look"
+                src="/images/editorial/about-closing-bomber-alt.webp"
+                alt="A black bomber jacket and faded grey jeans"
                 fill
                 sizes="(min-width: 1024px) 22vw, 45vw"
                 className="object-cover"
