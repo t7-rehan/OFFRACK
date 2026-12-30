@@ -1,13 +1,10 @@
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroTypewriter } from "@/components/hero-typewriter";
 import { shopCategories } from "@/data/categories";
 
 export function Hero() {
-  const { props: wide } = getImageProps({
-    src: "/images/editorial/hero-group-car-alt.webp", alt: "", fill: true, sizes: "max(62vw, 135svh)",
-  });
   return (
     <section aria-labelledby="hero-heading" className="relative overflow-hidden">
       <nav aria-label="Shop departments" className="scrollbar-none flex items-center justify-between gap-3 overflow-x-auto bg-paper px-4 text-[12px] min-[360px]:text-[13px] font-medium whitespace-nowrap md:hidden">
@@ -54,21 +51,17 @@ export function Hero() {
         </div>
 
         <div
-          className="reveal-wipe relative aspect-[3/2] w-full overflow-hidden bg-cloud md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[62%]"
+          className="reveal-wipe relative aspect-[1122/1402] w-full overflow-hidden bg-cloud md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[62%]"
           style={{ "--d": "0ms" } as React.CSSProperties}
         >
-          <picture>
-            <source media="(min-width: 768px)" srcSet={wide.srcSet} sizes={wide.sizes} />
-            <Image
-              src="/images/editorial/hero-group-car.webp"
-              alt="Two friends in white shirts sitting on a parked car outside a brick building"
-              fill
-              fetchPriority="high"
-              loading="eager"
-              sizes="100vw"
-              className="object-contain md:object-cover"
-            />
-          </picture>
+          <Image
+            src="/images/main-section.png"
+            alt="Four models in layered streetwear posing beside a yellow car under a blue sky"
+            fill
+            preload
+            sizes="(min-width: 1600px) 992px, (min-width: 768px) 62vw, 100vw"
+            className="object-contain md:object-cover md:object-[50%_40%]"
+          />
           <p className="text-editorial absolute right-12 bottom-8 hidden rounded-full bg-paper px-5 py-2 text-2xl text-foreground md:block">
             The Spring Drop
           </p>

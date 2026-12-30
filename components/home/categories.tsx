@@ -7,16 +7,20 @@ import { MaterialSwatch } from "@/components/ui/material";
 
 const tiles = [
   {
-    id: "women",
+    id: "men",
+    image: "/images/latest-drop/number-jersey.jpg",
+    imageAlt: "A model in a navy number 27 jersey and wide black trousers",
     layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-1 md:row-span-2 md:row-start-1 md:aspect-auto",
   },
   {
-    id: "unisex",
-    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-5 md:row-start-1 md:aspect-auto",
+    id: "women",
+    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-9 md:row-span-2 md:row-start-1 md:aspect-auto",
   },
   {
-    id: "men",
-    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-9 md:row-span-2 md:row-start-1 md:aspect-auto",
+    id: "unisex",
+    image: "/images/cat-unisex.jpg",
+    imageAlt: "Two models in washed black denim jackets, wide-leg jeans and black beanies",
+    layout: "col-span-1 aspect-[2/3] md:col-span-4 md:col-start-5 md:row-start-1 md:aspect-auto",
   },
   {
     id: "accessories",
@@ -52,8 +56,8 @@ export function Categories() {
                   className="group @container relative block size-full overflow-hidden rounded-2xl bg-sand md:rounded-3xl"
                 >
                   <Image
-                    src={category.image}
-                    alt={category.imageAlt}
+                    src={tile.image ?? category.image}
+                    alt={tile.imageAlt ?? category.imageAlt}
                     fill
                     sizes={sizes}
                     style={{ objectPosition: category.objectPosition }}
