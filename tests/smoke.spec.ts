@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { looks } from "../data/looks";
-import { products } from "../data/products";
+import { hasStock, products } from "../data/products";
 
 async function waitForLoaderGone(page: Page) {
   const loader = page.getByRole("status", { name: "Loading" });
@@ -8,6 +8,46 @@ async function waitForLoaderGone(page: Page) {
 }
 
 test.describe("OFFRACK Smoke & QA Suite", () => {
+  test("Latest Drop fills every row on desktop and mobile without repeating products", async ({ page }) => {
+    await page.goto("/");
+    await waitForLoaderGone(page);
+    const drop = page.locator("#new-in");
+    const cards = drop.locator("article a:has(img)");
+    for (const [width, columns] of [[1275, 3], [375, 2]]) {
+      await page.setViewportSize({ width, height: 812 });
+      for (const name of ["All", "Women", "Men", "Clothing", "Accessories"]) {
+        await drop.getByRole("button", { name, exact: true }).click();
+        const links = await cards.evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+        expect(links.length, name).toBeGreaterThanOrEqual(6);
+        expect(new Set(links).size, name).toBe(links.length);
+        expect(links.length % columns, name).toBe(0);
+        if (name === "Men" || name === "Women") {
+          await expect(drop.getByRole("link", { name: "View All" })).toHaveAttribute("href", `/shop/${name.toLowerCase()}`);
+        }
+      }
+    }
+  });
+
+  test("Latest Drop shows a full selection of distinct, available accessories", async ({ page }) => {
+    await page.goto("/");
+    await waitForLoaderGone(page);
+    const drop = page.locator("#new-in");
+    const available = products
+      .filter((product) => product.category === "accessories" && hasStock(product))
+      .map((product) => `/product/${product.slug}`);
+    const cards = drop.locator("article a[href^='/product/']:has(img)");
+    const links = () => cards.evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+    const featured = (await links()).filter((href) => href && available.includes(href));
+    expect(featured.length).toBeGreaterThan(1);
+    await drop.getByRole("button", { name: "Accessories", exact: true }).click();
+    await expect(cards).toHaveCount(Math.min(12, available.length));
+    const selected = await links();
+    expect(new Set(selected).size).toBe(selected.length);
+    expect(available).toEqual(expect.arrayContaining(selected));
+    expect(selected).toEqual(expect.arrayContaining(featured));
+    await expect(drop.getByRole("link", { name: "View All" })).toHaveAttribute("href", "/shop/accessories");
+  });
+
   test("every New In product has a decodable photo, including below the fold", async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto("/new-in");
@@ -184,6 +224,7 @@ test.describe("OFFRACK Smoke & QA Suite", () => {
 
   test("only the centred outfit zooms, and selecting a neighbour restores the carousel", async ({ page }) => {
     await page.goto("/");
+    await waitForLoaderGone(page);
     const stage = page.locator("#looks-Men [aria-label='Outfit preview']");
     await page.locator("#try-the-look").scrollIntoViewIfNeeded();
     const side = stage.locator('[data-depth="1"] button').first();
